@@ -6,6 +6,8 @@ A static recompilation project that runs the **Nintendo Switch 2 Edition** of *T
 
 > **Status: beta.** The main story has been played through to the credits on one PS5, but there are still bugs. Only game version **1.9.0 with DLC v3** has been tested.
 
+**[Download the builder](https://github.com/MochiKernel/Wild2Recomp/releases)** (Mac, Linux and Windows), then follow [Building](#building).
+
 ## No game files here
 
 This repository contains only our own code, scripts and artwork. It does **not** contain the game, its code, its assets, keys, or a ready-to-run `eboot.bin`. Please do not ask for them.
@@ -48,7 +50,7 @@ Captured on a PS5.
 
 On a Mac you need **Apple Silicon**, about **5 GB of free space**, and your own decrypted `.nup` dump of game version 1.9.0. The dump must hold the game, its update and the Switch 2 Edition data in one file. The Expansion Pass (DLC) is optional.
 
-1. Download this repository and open `Wild2Recomp.command`. A page opens in your browser. It runs only on your Mac and nothing is uploaded.
+1. Download **Source code (zip)** from the [Releases page](https://github.com/MochiKernel/Wild2Recomp/releases), unzip it and open `Wild2Recomp.command`. A page opens in your browser. It runs only on your Mac and nothing is uploaded.
 2. Choose your `.nup` file. The page lists anything that is missing and the command that installs it.
 3. Press **Build**. The first build took about 30 minutes on our test Mac; later builds reuse what has not changed and take a minute or two.
 4. Press **Open folder** and follow the steps on the page to copy the result to your PS5.
@@ -57,7 +59,7 @@ If macOS will not open the file, right-click it and choose **Open**.
 
 ### Linux and Windows (experimental)
 
-There is also an AppImage that brings every tool it needs. Its tools are tested automatically on Ubuntu, Debian, Fedora and Arch, but **nobody has reported a full game build on Linux or Windows yet**. If you try it, please tell us how it went.
+There is also an AppImage on the [Releases page](https://github.com/MochiKernel/Wild2Recomp/releases) that brings every tool it needs. Its tools are tested automatically on Ubuntu, Debian, Fedora and Arch, but **nobody has reported a full game build on Linux or Windows yet**. If you try it, please tell us how it went.
 
 It needs a 64-bit PC, at least 4 GB of memory, about 5 GB of free space, and Linux from 2024 or later (Ubuntu 24.04, Debian 13, Fedora 40, or newer). It keeps its files in `~/Wild2Recomp-builder`.
 
