@@ -25,7 +25,7 @@ static unsigned candidate_next;
 void pero_link_made(Ctx *c) {
     const unsigned i = __atomic_fetch_add(&candidate_next, 1, __ATOMIC_SEQ_CST);
     __atomic_store_n(&candidates[i % CANDIDATES], ARG(0), __ATOMIC_SEQ_CST);
-    hos_log("pero: radar: Link created @ %#llx", (unsigned long long)ARG(0));
+    hos_log("wild2: radar: Link created @ %#llx", (unsigned long long)ARG(0));
 }
 
 static int peek(uint64_t at, void *out, size_t n) {
@@ -68,7 +68,7 @@ static float link_heading(float x, float z) {
             if (dot > 0.8f && vote < 8) vote++;
             if (dot < -0.8f && vote > -8) vote--;
             if (!told && (vote >= 3 || vote <= -3))
-                told = 1, hos_log("pero: radar: Link's front is %s the matrix column", vote > 0 ? "same as" : "opposite to");
+                told = 1, hos_log("wild2: radar: Link's front is %s the matrix column", vote > 0 ? "same as" : "opposite to");
         }
         from_x = x, from_z = z;
     }
@@ -111,7 +111,7 @@ static int index_flags(void) {
     if (param == indexed_param && b == indexed_bools && i == indexed_ints) return 1;
     bool_count = index_array(param, 0, 0x0c, bools, BOOLS);
     int_count = index_array(param, 1, 0x1c, ints, INTS);
-    hos_log("pero: radar: %u bool flag, %u s32 flag", bool_count, int_count);
+    hos_log("wild2: radar: %u bool flag, %u s32 flag", bool_count, int_count);
     if (!bool_count || !int_count) return 0;
     indexed_param = param, indexed_bools = b, indexed_ints = i;
     return 1;

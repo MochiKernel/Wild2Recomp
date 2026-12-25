@@ -102,7 +102,7 @@ void pero_haptic_stamina(float now, float max) { /* called whenever stamina chan
         atomic_store(&stamina_left, (unsigned)(left * 1000.0f));
         atomic_store(&draining, 40); /* ~0.2 s */
     }
-    if (calls++ % 30 == 0 && logged < 200) logged++, hos_log("pero: stamina %.0f / %.0f", now, max);
+    if (calls++ % 30 == 0 && logged < 200) logged++, hos_log("wild2: stamina %.0f / %.0f", now, max);
 }
 
 /* ---- haptic thread ---- */
@@ -171,7 +171,7 @@ static void *haptic_thread(void *unused) {
             usleep(2000);
         } else failed = 0;
     }
-    hos_log("pero: haptics stopped (output failed), back to normal motors");
+    hos_log("wild2: haptics stopped (output failed), back to normal motors");
     atomic_store(&active, 0);
     scePadSetVibrationMode(pad, MODE_MOTOR);
     sceAudioOutClose(port);
@@ -195,20 +195,20 @@ void pero_haptic_tick(void) {
     port = sceAudioOutOpen(user, PORT_VIBRATION, 0, GRAIN, RATE, S16_STEREO);
     if (port < 0) is_float = 1, port = sceAudioOutOpen(user, PORT_VIBRATION, 0, GRAIN, RATE, F32_STEREO);
     if (port < 0) {
-        hos_log("pero: no haptics, port failed (%#x); keeping normal motors", (unsigned)port);
+        hos_log("wild2: no haptics, port failed (%#x); keeping normal motors", (unsigned)port);
         return;
     }
     const int mode = scePadSetVibrationMode(pad, MODE_HAPTIC);
     pthread_t thread;
     if (mode || pthread_create(&thread, NULL, haptic_thread, NULL)) {
-        hos_log("pero: no haptics, mode/thread failed (%#x); keeping normal motors", (unsigned)mode);
+        hos_log("wild2: no haptics, mode/thread failed (%#x); keeping normal motors", (unsigned)mode);
         scePadSetVibrationMode(pad, MODE_MOTOR);
         sceAudioOutClose(port);
         return;
     }
     pthread_detach(thread);
     atomic_store(&active, 1);
-    hos_log("pero: haptics on (port %d, %s)", port, is_float ? "float" : "16-bit");
+    hos_log("wild2: haptics on (port %d, %s)", port, is_float ? "float" : "16-bit");
 }
 
 /* rumble_hle.c: 1 = haptics handle vibration, the motors need not be called */

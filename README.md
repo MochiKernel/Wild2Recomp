@@ -26,7 +26,7 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Nint
 
 Settings are saved on the console and can be changed while playing. Fog needs a game restart.
 
-Your saves and settings are in `/data/perounce/user` on the PS5. They are outside the game's folder, so updating or removing the game does not touch them. **Version 0.1.0 kept them in `/data/homebrew/PPSA99300/user`:** copy that folder to `/data/perounce/user` before you start a newer version, then remove the old game.
+Your saves and settings are in `/data/wild2recomp/user` on the PS5. They are outside the game's folder, so updating or removing the game does not touch them. **Coming from version 0.1.0?** Copy `/data/homebrew/PPSA99300/user` to `/data/wild2recomp/user`, move your game file from `/data/perounce` to `/data/wild2recomp`, and remove the old game once your saves load. The options in our menu start again from the defaults.
 
 ### The in-game menu
 
@@ -102,7 +102,7 @@ Pull requests are very welcome, and so are issues. This is a spare-time project,
 
 ### Reporting a bug
 
-Say what you were doing, your console and its firmware, and attach the log. The game writes it by itself. Get it over FTP from `/data/perounce` on the PS5:
+Say what you were doing, your console and its firmware, and attach the log. The game writes it by itself. Get it over FTP from `/data/wild2recomp` on the PS5:
 
 | File | What it holds |
 |---|---|

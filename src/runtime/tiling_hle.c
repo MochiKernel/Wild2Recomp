@@ -26,7 +26,7 @@ static size_t other(size_t at) {
 static uint8_t *swapped(Span tiled) {
     uint8_t *copy = malloc(tiled.size ? tiled.size : 1);
     if (!copy) {
-        fprintf(stderr, "[pero] texture %zu bytes: no memory to swap the layout\n", tiled.size);
+        fprintf(stderr, "[wild2] texture %zu bytes: no memory to swap the layout\n", tiled.size);
         return NULL;
     }
     const size_t whole = tiled.size & ~(size_t)0x7F;
@@ -46,7 +46,7 @@ static int runtime_picture(uint32_t bytes, uint32_t width, uint32_t height) {
     if (bytes != 4) return 0;
     for (int i = 0; i < SIZES; i++) {
         if (width != size[i][0] || height != size[i][1]) continue;
-        if (!said[i]++) fprintf(stderr, "[pero] texture %ux%u: Switch 2 layout, not swapped\n", width, height);
+        if (!said[i]++) fprintf(stderr, "[wild2] texture %ux%u: Switch 2 layout, not swapped\n", width, height);
         return 1;
     }
     return 0;

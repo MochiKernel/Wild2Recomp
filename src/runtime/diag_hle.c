@@ -1,6 +1,7 @@
 /* Diagnosis (HOS_PERO_DIAG=1): list every game thread four times, 5 seconds apart.
    Lifted code writes straight to the registers in Ctx, so a busy thread shows a different lr in each list and a stuck one
    stays the same. */
+#include "app_name.h"
 #include "hos.h"
 #include <pthread.h>
 #include "posix/windows.h"   /* VirtualQuery: the kit's Windows layer */
@@ -40,7 +41,7 @@ static void dump_object(FILE *out, const char *what, uint64_t object, int size) 
 void pero_heap_check(Ctx *c) {
     static int reported;
     if (c->x[0] || reported++) return;
-    FILE *out = fopen("/data/perounce/heap.log", "w");
+    FILE *out = fopen(APP_DIR "/heap.log", "w");
     if (!out) return;
     const uint64_t owner = c->x[19], heap = readable(owner) ? G64(owner + 0x48) : 0;
     fprintf(out, "alloc 0x78 failed: heap %#llx, object %#llx\n", (unsigned long long)heap, (unsigned long long)owner);
@@ -54,7 +55,7 @@ void pero_heap_check(Ctx *c) {
     if (!readable(heap) || !readable(owner)) return;
     const uint64_t head[4] = {G64(heap + 0x38), G64(heap + 0x40), heap, owner};
     if (head[1] > 64u << 20 || !readable(head[0])) return;
-    FILE *raw = fopen("/data/perounce/heap.bin", "wb");
+    FILE *raw = fopen(APP_DIR "/heap.bin", "wb");
     if (!raw) return;
     fwrite(head, 1, sizeof head, raw);
     fwrite(GP(owner), 1, 0x200, raw);
@@ -65,12 +66,12 @@ void pero_heap_check(Ctx *c) {
 /* Copy guest memory on request, to compare it with the original files on a computer. Requests are written over FTP to
    copy.req (one "address length" in hex per line); the results are copy_<address>.bin in the same folder. */
 static void copy_requested(void) {
-    FILE *request = fopen("/data/perounce/copy.req", "r");
+    FILE *request = fopen(APP_DIR "/copy.req", "r");
     if (!request) return;
     unsigned long long address, length;
     while (fscanf(request, "%llx %llx", &address, &length) == 2) {
         char path[80];
-        snprintf(path, sizeof path, "/data/perounce/copy_%llx.bin", address);
+        snprintf(path, sizeof path, APP_DIR "/copy_%llx.bin", address);
         FILE *out = fopen(path, "wb");
         if (!out) continue;
         uint64_t done = 0;
@@ -81,21 +82,21 @@ static void copy_requested(void) {
             done += step;
         }
         fclose(out);
-        hos_log("[pero] copy %#llx: %llu of %llu bytes", address, (unsigned long long)done, length);
+        hos_log("[wild2] copy %#llx: %llu of %llu bytes", address, (unsigned long long)done, length);
     }
     fclose(request);
-    remove("/data/perounce/copy.req");
+    remove(APP_DIR "/copy.req");
 }
 
 static void *diag_main(void *unused) {
     (void)unused;
     sleep(25);
     for (int i = 1; i <= 4; i++) {
-        hos_log("[pero] thread list %d/4", i);
+        hos_log("[wild2] thread list %d/4", i);
         hos_thread_dump();
         sleep(5);
     }
-    hos_log("[pero] thread list done");
+    hos_log("[wild2] thread list done");
     for (;;) { copy_requested(); sleep(2); }
     return NULL;
 }

@@ -57,7 +57,7 @@ void pero_vd_frames(Ctx *c) {
     const uint32_t wanted = G32(at + 0x1c8);
     if (wanted <= 4) return;
     G32(at + 0x1c8) = 4;
-    hos_log("pero: video frame output %u -> 4", wanted);
+    hos_log("wild2: video frame output %u -> 4", wanted);
 }
 
 /* Crash during Impa's video: the game reads its "thread number" from TLS (slot @ 0x81f41798, value - 1; if 0 it uses the
@@ -81,7 +81,7 @@ void pero_draw_index(Ctx *c) {
     if (told < 4) {
         const uint64_t owner = G64(0x81f415b8);
         told++;
-        hos_log("pero: draw: bad index %u -> %u (index slot %u, thread slot %u)", want, core, G32(0x81f41798),
+        hos_log("wild2: draw: bad index %u -> %u (index slot %u, thread slot %u)", want, core, G32(0x81f41798),
                 owner ? G32(owner + 0x88) : 0xffffffffu);
     }
 }

@@ -1,7 +1,7 @@
 /* Cutscene video (Movie/<name>.webm, VP9). The kit has a VP9 decoder (nn_video.c, on libavcodec) for Mario Kart, but BotW on
    Switch 2 calls another SDK version with slightly different names/parameters. This file only adapts them to the kit.
 
-   Switch: video=on in user/perounce.cfg. When off, cutscene videos are skipped (event_hle.c, movie_hle.c). */
+   Switch: video=on in user/wild2recomp.cfg. When off, cutscene videos are skipped (event_hle.c, movie_hle.c). */
 #include "hos.h"
 #include <string.h>
 
@@ -29,12 +29,12 @@ HLE(_ZN2nn5codec29CalculateVp9DecoderWorkBufferEPmS1_mtt) {
 }
 
 HLE(_ZN2nn5codec20InitializeVp9DecoderEPNS0_14Vp9DecoderTypeEPvmmttjNS0_23VideoDecoderInputFormatENS0_24VideoDecoderOutputFormatE) {
-    hos_log("pero: video decoder VP9 (transfer memory)");
+    hos_log("wild2: video decoder VP9 (transfer memory)");
     imp__ZN2nn5codec36InitializeVp9DecoderByTransferMemoryEPNS0_14Vp9DecoderTypeEPvmmttjNS0_23VideoDecoderInputFormatENS0_24VideoDecoderOutputFormatENS0_22VideoDecoderOutputModeE(c);
 }
 
 HLE(_ZN2nn5codec20InitializeVp9DecoderEPNS0_14Vp9DecoderTypeEmttjNS0_23VideoDecoderInputFormatENS0_24VideoDecoderOutputFormatE) {
-    hos_log("pero: video decoder VP9 (memory handle)");
+    hos_log("wild2: video decoder VP9 (memory handle)");
     imp__ZN2nn5codec34InitializeVp9DecoderByRemoteMemoryEPNS0_14Vp9DecoderTypeEmttjNS0_23VideoDecoderInputFormatENS0_24VideoDecoderOutputFormatENS0_22VideoDecoderOutputModeE(c);
 }
 
@@ -50,7 +50,7 @@ HLE(_ZN2nn5codec33GetVp9DecoderSubmissionReadyEventEPPNS_2os15SystemEventTypeEPN
 /* pictures straight from the GPU: not supported. Logged so we know if the game needs it. */
 HLE(_ZN2nn5codec36GetDecoderImagePoolNativeImageHandleEPKNS0_25VideoDecoderImagePoolTypeEj) {
     static int logged;
-    if (logged++ < 5) hos_log("pero: video GetDecoderImagePoolNativeImageHandle(%u) not supported", (unsigned)ARG(1));
+    if (logged++ < 5) hos_log("wild2: video GetDecoderImagePoolNativeImageHandle(%u) not supported", (unsigned)ARG(1));
     RET(0);
 }
 
@@ -59,7 +59,7 @@ HLE(_ZN2nn5codec39EnableUnlimitedResolutionModeForDevelopEv) {}
 /* nn::movie: there is no real service. The SDK itself (MediaExtractor::Initialize) calls IsInitialized and aborts if the
    answer is NOT 0, so it is a Result (0 = already initialised), not a bool. */
 HLE(_ZN2nn5movie10InitializeEv) {
-    hos_log("pero: nn::movie Initialize");
+    hos_log("wild2: nn::movie Initialize");
     RET(0);
 }
 HLE(_ZN2nn5movie13IsInitializedEv) { RET(0); }
@@ -83,7 +83,7 @@ void imp__ZN2nn5codec33GetVp9DecoderSubmissionReadyEventEPNS0_14Vp9DecoderTypeE(
 void imp__ZN2nn5codec15StartVp9DecoderEPNS0_14Vp9DecoderTypeE(Ctx *c) {
     pero_kit_Vp9Start(c);
     pero_video_start_ns = pero_video_frame_ns = hos_now_ns();
-    hos_log("pero: video start, signal raised (%#llx)", (unsigned long long)ready);
+    hos_log("wild2: video start, signal raised (%#llx)", (unsigned long long)ready);
     if (ready) hos_system_event_signal(ready);
 }
 
@@ -93,7 +93,7 @@ void imp__ZN2nn5codec27SubmitVp9DecoderInputBufferEPmPNS0_14Vp9DecoderTypeEPKvmN
     const uint64_t size = c->x[3];
     pero_kit_Vp9Submit(c);
     if ((uint32_t)c->x[0]) {
-        if (refused++ % 500 == 0) hos_log("pero: video frame rejected #%u = %#x", refused, (uint32_t)c->x[0]);
+        if (refused++ % 500 == 0) hos_log("wild2: video frame rejected #%u = %#x", refused, (uint32_t)c->x[0]);
         return;
     }
     if (ready && size) hos_system_event_signal(ready);
@@ -106,7 +106,7 @@ void imp__ZN2nn5codec27SubmitVp9DecoderInputBufferEPmPNS0_14Vp9DecoderTypeEPKvmN
 HLE(_ZN2nn5codec31CalculateDecoderImagePoolBufferEPmS1_RKNS0_27VideoDecoderImagePreferenceEj) {
     if (ARG(0)) G64(ARG(0)) = 0x1000ULL * (uint32_t)ARG(3);
     if (ARG(1)) G64(ARG(1)) = 0x1000;
-    hos_log("pero: video image pool %u pictures: asking for only %u KB", (unsigned)ARG(3), 4 * (unsigned)ARG(3));
+    hos_log("wild2: video image pool %u pictures: asking for only %u KB", (unsigned)ARG(3), 4 * (unsigned)ARG(3));
     RET(0);
 }
 

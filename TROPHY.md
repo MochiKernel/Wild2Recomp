@@ -1,7 +1,7 @@
 # Trophies (popup notifications): `src/runtime/trophy_hle.c`
 
 How it works: after the game writes a save (auto or manual), the runtime reads `game_data.sav`, checks the flags below, and
-shows a PS5 notification for anything newly achieved. The list of unlocked trophies is kept in `/data/perounce/`.
+shows a PS5 notification for anything newly achieved. The list of unlocked trophies is kept in `/data/wild2recomp/user/`.
 Every flag name is confirmed to exist in the save (CRC32 of the name = the key in the file). When each flag changes in the game is
 **not tested**.
 

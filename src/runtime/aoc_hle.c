@@ -14,7 +14,7 @@ HLE(_ZN2nn3aoc16ListAddOnContentEPiii) {
     const int n = nup_romfs_aoc((int *)GP(ARG(0)), (int)ARG(1), (int)ARG(2));
     int dlc = 0; /* 1 and 2 = Expansion Pass, 3 = Switch 2 Edition data */
     for (int i = 0; i < n; i++) dlc |= ((int *)GP(ARG(0)))[i] < 3;
-    fprintf(stderr, "[pero] aoc: %d add-on contents, Expansion Pass (DLC): %s\n", n, dlc ? "yes" : "no");
+    fprintf(stderr, "[wild2] aoc: %d add-on contents, Expansion Pass (DLC): %s\n", n, dlc ? "yes" : "no");
     RET(n);
 }
 
@@ -25,7 +25,7 @@ HLE(_ZN2nn2fs31QueryMountAddOnContentCacheSizeEPmi) { G64(ARG(0)) = 0x10000; RET
 HLE(_ZN2nn2fs17MountAddOnContentEPKciPvm) {
     char root[32];
     snprintf(root, sizeof root, "/nup/romfs/@aoc%d", (int)ARG(1));
-    fprintf(stderr, "[pero] aoc: %s: -> %s\n", (const char *)GP(ARG(0)), root);
+    fprintf(stderr, "[wild2] aoc: %s: -> %s\n", (const char *)GP(ARG(0)), root);
     const char *base = hos_romfs_dir;
     hos_romfs_dir = root;
     imp__ZN2nn2fs8MountRomEPKc(c);   /* the mount name is still in ARG(0) */
@@ -35,7 +35,7 @@ HLE(_ZN2nn2fs17MountAddOnContentEPKciPvm) {
 /* MountRom(name, program index, cache, size): Switch 2 Edition mounts the original Switch 1 game as "conorig".
    content: is the edition's romfs, which has no System/Version.txt (see scripts/runtime_patch.py). */
 HLE(_ZN2nn2fs8MountRomEPKciPvm) {
-    fprintf(stderr, "[pero] %s: -> original game\n", (const char *)GP(ARG(0)));
+    fprintf(stderr, "[wild2] %s: -> original game\n", (const char *)GP(ARG(0)));
     pero_diag_start();
     const char *base = hos_romfs_dir;
     hos_romfs_dir = "/nup/romfs/@orig";

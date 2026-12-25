@@ -18,11 +18,12 @@ sys.path.insert(0, os.path.join(base, "ref"))
 import pipeline  # noqa: E402
 sys.path.insert(0, os.path.join(root, "scripts"))
 import runtime_patch  # noqa: E402
+from app_name import APP_DIR  # noqa: E402
 
 args = argparse.ArgumentParser()
 args.add_argument("--jobs", type=int, default=8)
 args.add_argument("--memory", type=int, default=10, help="memory limit for compiling, GB")
-args.add_argument("--nup", default="/data/perounce/The Legend of Zelda_ BOTW[01007EF00011E000].nup", help="path of the .nup dump on the PS5")
+args.add_argument("--nup", default=APP_DIR + "/The Legend of Zelda_ BOTW[01007EF00011E000].nup", help="path of the .nup dump on the PS5")
 args.add_argument("--trace", action="store_true", help="diagnosis: also write every file opened to log.txt")
 args = args.parse_args()
 
@@ -74,7 +75,7 @@ with open(os.path.join(app, "hookshot_test_env.txt"), "w", encoding="utf-8", new
         lines = lines.replace(old, new)   # the kit profile still has the old limit: BotW textures look blocky at 512
     env.write(lines + "HOS_PS5_NUP=%s\n" % args.nup)
     env.write("RX_VK_GPU_UNSWIZZLE=0\n")   # the kit's GPU shader uses the Switch 2 layout: use the CPU (src/runtime/tiling_hle.c)
-    env.write("HOS_MODS=/data/perounce/mods\n")   # merged size table (scripts/merge_rstb.py)
+    env.write("HOS_MODS=%s/mods\n" % APP_DIR)   # merged size table (scripts/merge_rstb.py)
     # Follow the present interval the game asks for (2 = 30 fps). The kit forces 1 (for OoT, which keeps time by the clock),
     # and BotW then runs too fast whenever frames come out quicker than requested.
     env.write("HOS_GAME_INTERVAL=1\n")

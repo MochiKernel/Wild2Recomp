@@ -1,10 +1,11 @@
 /* Our own trophies: a PS5 notification popup for each achievement (listed in TROPHY.md).
 
    Game code is not touched: we read the save file (user/save/<id>/<0-5>/game_data.sav) when it changes. The file is pairs of
-   {CRC32(flag name), value}, 8 bytes each, from offset 12. Unlocked trophies are kept in user/perounce_trophy.txt.
+   {CRC32(flag name), value}, 8 bytes each, from offset 12. Unlocked trophies are kept in user/wild2recomp_trophy.txt.
    The first time (no such file yet) everything already achieved is recorded silently, without popups.
 
    pero_trophy_tick() is called once a second by the config thread (config_hle.c). */
+#include "app_name.h"
 #include "hos.h"
 #include <dirent.h>
 #include <stdio.h>
@@ -36,7 +37,7 @@ static void notify(const char *text) {
     memset(&request, 0, sizeof request);
     snprintf(request.message, sizeof request.message, "%s", text);
     const int r = sceKernelSendNotificationRequest(0, &request, sizeof request, 0);
-    hos_log("pero: trophy notification \"%s\" (%#x)", text, (unsigned)r);
+    hos_log("wild2: trophy notification \"%s\" (%#x)", text, (unsigned)r);
 }
 
 static uint32_t crc32_of(const char *s) {
@@ -141,7 +142,7 @@ static uint64_t achieved(void) {
 
 static uint64_t unlocked;
 
-static void list_path(char *out, size_t cap) { snprintf(out, cap, "%s/perounce_trophy.txt", hos_user_dir); }
+static void list_path(char *out, size_t cap) { snprintf(out, cap, "%s/" APP_NAME "_trophy.txt", hos_user_dir); }
 
 static void store(void) {
     char path[512];

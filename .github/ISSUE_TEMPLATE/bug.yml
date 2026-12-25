@@ -33,7 +33,7 @@ body:
     attributes:
       label: Log
       description: |
-        Drag the file here. It is on the PS5 in `/data/perounce`:
+        Drag the file here. It is on the PS5 in `/data/wild2recomp`:
         `log.txt` is the last time you played. If you have started the game again since the problem, send `log.prev.txt`.
         If there is a `log.old.txt`, send it too.
     validations:

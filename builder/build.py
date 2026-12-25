@@ -22,6 +22,8 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK, DIST = os.path.join(ROOT, "work"), os.path.join(ROOT, "dist")
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from app_name import APP_DIR, APP_NAME  # noqa: E402
 with open(os.path.join(ROOT, "title", "sce_sys", "param.json"), encoding="utf-8") as _f:
     TITLE_ID = json.load(_f)["titleId"]
 KIT_URL = "https://github.com/Cloudiny/dkb-ps5-recomp/releases/download/ps5-kit-v1/ps5-kit-v1.tar.zst"
@@ -221,7 +223,7 @@ def size_table(kit, python, nup, mods):
             "    open(target, 'wb').write(p.read(r))\n")
     old, new = os.path.join(out, "base.srsizetable"), os.path.join(out, "upgrade.srsizetable")
     run([python, "-I", "-c", code, os.path.join(kit, "kit", "src", "nx2"), nup, str(BASE), old, str(UPGRADE), new, name])
-    target = os.path.join(mods, "perounce-rstb", "romfs", *name.split("/"))
+    target = os.path.join(mods, APP_NAME + "-rstb", "romfs", *name.split("/"))
     os.makedirs(os.path.dirname(target), exist_ok=True)
     run([python, "-I", os.path.join(ROOT, "scripts", "merge_rstb.py"), old, new, target])
 
@@ -294,7 +296,7 @@ def build(nup):
 
     step(5)
     memory = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30
-    on_console = "/data/perounce/" + os.path.basename(nup)
+    on_console = APP_DIR + "/" + os.path.basename(nup)
     run([python, "-I", "-u", "-B", os.path.join(ROOT, "scripts", "build_game.py"), "--jobs", str(min(8, os.cpu_count() or 4)),
          "--memory", str(max(4, int(memory * 0.6))), "--nup", on_console])
 
@@ -302,9 +304,9 @@ def build(nup):
     leftover = os.path.join(WORK, "eboot.elf.new")
     if os.path.exists(leftover):
         os.remove(leftover)
-    shutil.rmtree(os.path.join(DIST, "data", "homebrew"), ignore_errors=True)   # a build with an older title ID
+    shutil.rmtree(os.path.join(DIST, "data"), ignore_errors=True)   # an older build may have used other names
     clone(os.path.join(WORK, "out", TITLE_ID), os.path.join(DIST, "data", "homebrew", TITLE_ID))
-    clone(os.path.join(mods, "perounce-rstb"), os.path.join(DIST, "data", "perounce", "mods", "perounce-rstb"))
+    clone(os.path.join(mods, APP_NAME + "-rstb"), os.path.join(DIST, "data", APP_NAME, "mods", APP_NAME + "-rstb"))
     with open(os.path.join(DIST, "READ ME FIRST.txt"), "w", encoding="utf-8") as f:
         f.write("Copy the contents of the \"data\" folder into /data on the PS5 (merge, do not replace).\n"
                 "Then copy your game file to:\n    %s\n\n"

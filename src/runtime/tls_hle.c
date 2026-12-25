@@ -12,7 +12,7 @@ void imp__ZN2nn2os15AllocateTlsSlotEPNS0_7TlsSlotEPFvmE(Ctx *c) {
     const uint64_t out = c->x[0], destructor = c->x[1];
     pero_kit_AllocateTlsSlot(c);
     if ((uint32_t)c->x[0] != 0 || G32(out) != 0) return;
-    hos_log("pero: tls: slot 0 kept empty");
+    hos_log("wild2: tls: slot 0 kept empty");
     c->x[0] = out;
     c->x[1] = destructor;
     pero_kit_AllocateTlsSlot(c);
@@ -22,7 +22,7 @@ void imp__ZN2nn2os11SetTlsValueENS0_7TlsSlotEm(Ctx *c) {
     static int told;
     if ((uint32_t)c->x[0] == 0 && told < 6) {
         told++;
-        hos_log("pero: tls: some code wrote slot 0 = %#llx (from %#llx)", (unsigned long long)c->x[1],
+        hos_log("wild2: tls: some code wrote slot 0 = %#llx (from %#llx)", (unsigned long long)c->x[1],
                 (unsigned long long)c->x[30]);
     }
     pero_kit_SetTlsValue(c);

@@ -7,6 +7,8 @@ import os
 import subprocess
 import zlib
 
+from app_name import APP_NAME
+
 # (original text in nup_romfs.c, new text). Each original text must occur exactly once.
 PATCHES = [
     # Table: root folder of each add-on content, by index (title id = base id + 0x1000 + index).
@@ -43,13 +45,13 @@ PATCHES = [
      "    if (orig_have) {\n"
      "        const int n = snprintf(path_buf, sizeof path_buf, \"@orig\");\n"
      "        if (!walk(orig_dir, (size_t)n, 1)) goto bad;\n"
-     "        fprintf(stderr, \"[pero] romfs: content = Switch 2 Edition, original game at @orig\\n\");\n"
+     "        fprintf(stderr, \"[wild2] romfs: content = Switch 2 Edition, original game at @orig\\n\");\n"
      "    }\n"
      "    for (int i = 1; i < AOC_MAX; i++) {\n"
      "        if (!aoc_have[i]) continue;\n"
      "        const int n = snprintf(path_buf, sizeof path_buf, \"@aoc%d\", i);\n"
      "        if (!walk(aoc_dir[i], (size_t)n, 1)) goto bad;\n"
-     "        fprintf(stderr, \"[pero] romfs: add-on content %d indexed\\n\", i);\n"
+     "        fprintf(stderr, \"[wild2] romfs: add-on content %d indexed\\n\", i);\n"
      "    }\n"),
     # The roots "@orig" and "@aocN" themselves (for folder listings) are not in the hash table.
     ("    if (!n) {\n"
@@ -194,7 +196,7 @@ def build(root, kit, info, work, gen, clang):
     # Same flags as the translated code, so the Ctx layout and the guest address mapping match.
     rt64 = os.path.join(work, "rt64")
     place = lambda a: a.replace("{kit}", kit).replace("{rt64}", rt64).replace("{gen}", gen).replace("{work}", work)
-    flags = [place(a) for a in info["target_flags"] + info["game_flags"]]
+    flags = [place(a) for a in info["target_flags"] + info["game_flags"]] + ['-DAPP_NAME="%s"' % APP_NAME]
     runtime = os.path.join(root, "src", "runtime")
     radar_header(os.path.join(work, "radar.json"), os.path.join(out, "radar_data.h"))
     # The menu artwork, made by scripts/notes_art.py. Without it the file is empty and the plain menu is used.

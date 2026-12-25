@@ -13,7 +13,7 @@ enum { NOTES_BUTTON_LR = 0x809b8024 };
 
 int pero_zelda_notes(Ctx *c) {
     static int told;
-    if (told < 8) told++, hos_log("pero: Zelda Notes: offline, connection refused (lr %#llx)", (unsigned long long)c->x[30]);
+    if (told < 8) told++, hos_log("wild2: Zelda Notes: offline, connection refused (lr %#llx)", (unsigned long long)c->x[30]);
     if (c->x[30] == NOTES_BUTTON_LR) pero_menu_open_notes(); /* replace it with our own screen */
     c->x[0] = 0;
     return 1; /* 1 = do not run the original function */

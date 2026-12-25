@@ -225,7 +225,8 @@ A development log. "User" is the project owner, who tests on the PS5. Later entr
 ## Version 0.1.1, 2026-12-25
 
 - Title ID is now PPSA99330. PPSA99300 belongs to another port in both PS5 stores. The ID is set in title/sce_sys/param.json only (plus CMakeLists.txt and build-ps5.yml for the skeleton).
-- Saves, settings and trophies moved to /data/perounce/user (log_hle.c, choose_user_dir). The stores replace the whole app folder on an update. Tested on PS5: old saves load, a new save is written there.
+- Our folder on the PS5 is /data/wild2recomp (it was /data/perounce; older entries here still say that). The name is set in scripts/app_name.py.
+- Saves, settings and trophies moved to its user folder (log_hle.c, choose_user_dir). The stores replace the whole app folder on an update. Tested on PS5: old saves load, a new save is written there.
 - Crash about 28 s after Continue: with RX_VK_PARALLEL two functions of the kit read the shader table without its lock. shader_lock_hle.c takes it. 8 minutes and several starts on the PS5 without a crash since; it depends on timing, so watch for it.
 - RX_VK_LOAD=create: after a first session with an empty shader cache the kit loaded all shaders before the title at every start (75 s) and one pipeline never finished. Menu button icons were missing in that session and came back with this line and the old driver cache. Which of the two fixed it was not tested.
 - ShadowMountPlus can fail with "TitleDir bridge unavailable" when a new title is added. Restart the PS5 and jailbreak again.

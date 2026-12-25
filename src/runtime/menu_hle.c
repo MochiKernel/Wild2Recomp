@@ -1,6 +1,6 @@
 /* The in-game "Zelda Notes" menu: press L3 + R3 at any time, or the Zelda Notes button in the game's menu.
    L1/R1 change tabs (Stats, Radar, Notes, Settings). In Notes: D-Pad up/down picks a note. In Settings: D-Pad up/down
-   picks a row, left/right changes it. O closes the menu. Every change is saved at once to user/perounce.cfg (config_hle.c).
+   picks a row, left/right changes it. O closes the menu. Every change is saved at once to user/wild2recomp.cfg (config_hle.c).
 
    How it is connected (scripts/runtime_patch.py renames the kit's original functions to pero_kit_*):
    - input: the kit's three DualSense read functions are wrapped. While the menu is open the game (and the kit's menu)
@@ -40,7 +40,7 @@ void hos_sdl_pads_update(void) {
     if ((now & chord) == chord && (was & chord) != chord) {
         menu_open = !menu_open;
         swallow = !menu_open;
-        hos_log("pero: menu %s", menu_open ? "open" : "close");
+        hos_log("wild2: menu %s", menu_open ? "open" : "close");
     } else if (menu_open) {
         if (pressed & 1u << BTN_L1) menu_tab = (menu_tab + TABS - 1) % TABS;
         if (pressed & 1u << BTN_R1) menu_tab = (menu_tab + 1) % TABS;
@@ -54,7 +54,7 @@ void hos_sdl_pads_update(void) {
             if (pressed & 1u << BTN_LEFT) pero_menu_change(menu_row, -1);
             if (pressed & 1u << BTN_RIGHT) pero_menu_change(menu_row, 1);
         }
-        if (pressed & 1u << BTN_CIRCLE) menu_open = 0, swallow = 1, hos_log("pero: menu close");
+        if (pressed & 1u << BTN_CIRCLE) menu_open = 0, swallow = 1, hos_log("wild2: menu close");
     } else if (swallow && !now) {
         swallow = 0;
     }
@@ -68,7 +68,7 @@ int16_t hos_sdl_pad_axis(void *pad, int axis) { return menu_open || swallow ? 0 
 void pero_menu_open_notes(void) {
     menu_tab = TAB_STATS;
     menu_open = 1, swallow = 0;
-    hos_log("pero: menu open (Zelda Notes)");
+    hos_log("wild2: menu open (Zelda Notes)");
 }
 
 /* ---- fps ---- */

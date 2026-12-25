@@ -55,8 +55,8 @@ void pero_trigger_tick(void) {
     if (r && said < 2) { /* some firmware wants a privilege first */
         const int got = scePadSetProcessPrivilege(1);
         const int again = scePadSetTriggerEffect(handle, &p);
-        hos_log("pero: trigger refused (%#x); privilege %#x, retry %#x", (unsigned)r, (unsigned)got, (unsigned)again);
+        hos_log("wild2: trigger refused (%#x); privilege %#x, retry %#x", (unsigned)r, (unsigned)got, (unsigned)again);
         r = again;
     }
-    if (said < 2) hos_log("pero: trigger R2 %s (%#x)", r ? "failed" : "set", (unsigned)r), said++;
+    if (said < 2) hos_log("wild2: trigger R2 %s (%#x)", r ? "failed" : "set", (unsigned)r), said++;
 }

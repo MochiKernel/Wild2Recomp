@@ -101,7 +101,7 @@ static int video_keeps_playing(uint64_t voice) {
     static unsigned ignored;
     const int found = video_voice_playing(voice);
     if (found && ignored++ < 12)
-        hos_log("pero: sync: game asked for pause %.2f s after Start (ignored)", (hos_now_ns() - pero_video_start_ns) / 1e9);
+        hos_log("wild2: sync: game asked for pause %.2f s after Start (ignored)", (hos_now_ns() - pero_video_start_ns) / 1e9);
     return found;
 }
 
@@ -114,7 +114,7 @@ HLE(_ZN2nn5audio14SetVoiceVolumeEPNS0_9VoiceTypeEf) {
     memcpy(&volume, &c->vreg[0][0], 4);
     if (volume == 0.0f && video_voice_playing(ARG(0))) {
         static unsigned said;
-        if (said++ < 8) hos_log("pero: sync: volume 0 for a video voice ignored");
+        if (said++ < 8) hos_log("wild2: sync: volume 0 for a video voice ignored");
         return;
     }
     pero_kit_SetVoiceVolume(c);
@@ -135,7 +135,7 @@ void imp__ZN2nn5audio16AppendWaveBufferEPNS0_9VoiceTypeEPKNS0_10WaveBufferE(Ctx 
             while (i < video_voice_count && video_voices[i] != voice) i++;
             if (i == video_voice_count && i < VIDEO_VOICES) {
                 video_voices[video_voice_count++] = voice;
-                hos_log("pero: sync: video voice #%u started %.2f s after Start", i, (hos_now_ns() - start) / 1e9);
+                hos_log("wild2: sync: video voice #%u started %.2f s after Start", i, (hos_now_ns() - start) / 1e9);
             }
             pthread_mutex_unlock(&video_voice_lock);
         }
@@ -151,7 +151,7 @@ void imp__ZN2nn5audio16AppendWaveBufferEPNS0_9VoiceTypeEPKNS0_10WaveBufferE(Ctx 
         if (!played) {
             unsigned i = (unsigned)(voice >> 4) % 32;
             if (voices[i] != voice || now - at[i] > 1000000000)
-                hos_log("pero: sync: new voice %#llx at %.2f s", (unsigned long long)voice, (now - pero_video_start_ns) / 1e9);
+                hos_log("wild2: sync: new voice %#llx at %.2f s", (unsigned long long)voice, (now - pero_video_start_ns) / 1e9);
             voices[i] = voice, at[i] = now;
         }
     }
@@ -165,20 +165,20 @@ void pero_video_sync_log(Ctx *c) {
     const int64_t now = hos_now_ns();
     if (video != pero_video_start_ns) {
         video = pero_video_start_ns, first = last = now;
-        hos_log("pero: sync: first picture %.2f s after Start", (now - video) / 1e9);
+        hos_log("wild2: sync: first picture %.2f s after Start", (now - video) / 1e9);
     }
     if (now - last < 5000000000) return;
     last = now;
     pthread_mutex_lock(&video_voice_lock);
     const uint64_t voice = video_voices_of == video && video_voice_count ? video_voices[0] : 0;
     pthread_mutex_unlock(&video_voice_lock);
-    if (!voice) { hos_log("pero: sync: picture %.2f s, video voice not found", (now - first) / 1e9); return; }
+    if (!voice) { hos_log("wild2: sync: picture %.2f s, video voice not found", (now - first) / 1e9); return; }
     const uint64_t x0 = c->x[0];
     c->x[0] = voice;
     imp__ZN2nn5audio25GetVoicePlayedSampleCountEPKNS0_9VoiceTypeE(c);
     const uint64_t played = c->x[0];
     c->x[0] = x0;
-    hos_log("pero: sync: picture %.2f s, sound %.2f s", (now - first) / 1e9, played / 48000.0);
+    hos_log("wild2: sync: picture %.2f s, sound %.2f s", (now - first) / 1e9, played / 48000.0);
 }
 
 /* Temporary: is the video music file (Sound/Resource/Stream/DemoXXX_SoundTrack.bfstm) opened, and does it succeed? */
@@ -188,7 +188,7 @@ void imp__ZN2nn2fs8OpenFileEPNS0_10FileHandleEPKci(Ctx *c) {
     if (hos_guest_range(c->x[1], 1)) snprintf(name, sizeof name, "%s", (const char *)GP(c->x[1]));
     pero_kit_OpenFile(c);
     if (strstr(name, "SoundTrack") || strstr(name, "M_Demo"))
-        hos_log("pero: sync: open %s -> %#x", name, (unsigned)c->x[0]);
+        hos_log("wild2: sync: open %s -> %#x", name, (unsigned)c->x[0]);
 }
 
 /* Entry of f_800986b0 (game sound object, intent in x1: 0 play, 1 stop, 2 pause; its VoiceType is at object+0x20),

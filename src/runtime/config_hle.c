@@ -1,6 +1,6 @@
 /* Extra options: weapon durability, stamina, cooldowns, fog and FPS cap.
 
-   Saved in user/perounce.cfg (next to the save folder) and read again every second, so it can be edited while playing:
+   Saved in user/wild2recomp.cfg (next to the save folder) and read again every second, so it can be edited while playing:
        durability=2        1, 2, 4, or unbreakable
        stamina=infinite    infinite or normal
        rune=instant        instant or normal (bomb and Stasis cooldown)
@@ -17,6 +17,7 @@
    - pero_stamina: at the entry of the function that drains Link's stamina (f_809a4de8); s0 = the amount to drain. */
 #include "hos.h"
 #include <pthread.h>
+#include "app_name.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -44,7 +45,7 @@ static pthread_mutex_t config_lock = PTHREAD_MUTEX_INITIALIZER;
 void pero_fps_apply(void); /* menu_hle.c */
 
 static void config_path(char *path, size_t size, const char *suffix) {
-    snprintf(path, size, "%s/perounce.cfg%s", hos_user_dir, suffix);
+    snprintf(path, size, "%s/" APP_NAME ".cfg%s", hos_user_dir, suffix);
     for (char *p = path; *p; p++)
         if (*p == '\\') *p = '/';
 }
@@ -56,7 +57,7 @@ static void save_config(void) {
     config_path(tmp, sizeof tmp, ".tmp");
     FILE *f = fopen(tmp, "w");
     if (!f) {
-        hos_log("pero: config could not be saved");
+        hos_log("wild2: config could not be saved");
         return;
     }
     char durability[16];
@@ -65,7 +66,7 @@ static void save_config(void) {
     fprintf(f, "durability=%s\nstamina=%s\nvideo=%s\ntarget_fps=%d\nrune=%s\nchampion=%s\nradar=%s\nfog=%s\n", durability,
             pero_config.stamina ? "infinite" : "normal", pero_config.video ? "on" : "off", pero_config.fps,
             pero_config.rune ? "instant" : "normal", champion_names[pero_config.champion], pero_config.radar ? "on" : "off", fog_names[pero_config.fog]);
-    if (fclose(f) || (rename(tmp, path) && (remove(path), rename(tmp, path)))) hos_log("pero: config could not be saved");
+    if (fclose(f) || (rename(tmp, path) && (remove(path), rename(tmp, path)))) hos_log("wild2: config could not be saved");
 }
 
 static void load_config(void) {
@@ -107,7 +108,7 @@ static void load_config(void) {
     fclose(f);
     static int told;
     if (!told || memcmp(&next, (const void *)&pero_config, sizeof next))
-        hos_log("pero: settings: durability=%d (0 = unbreakable) stamina=%s rune=%s champion=%s fog=%s fps=%d radar=%s video=%s",
+        hos_log("wild2: settings: durability=%d (0 = unbreakable) stamina=%s rune=%s champion=%s fog=%s fps=%d radar=%s video=%s",
                 next.durability, next.stamina ? "infinite" : "normal", next.rune ? "instant" : "normal",
                 champion_names[next.champion], fog_names[next.fog], next.fps, next.radar ? "on" : "off", next.video ? "on" : "off");
     told = 1;
@@ -244,14 +245,14 @@ void pero_life_after(Ctx *c) {
     if (lost <= 0) return;
     pero_haptic_hit(); /* the weapon hit something */
     static int hits;
-    if (hits < 10) hits++, hos_log("pero: haptic hit (life %d -> %d)", lives[i].before, now);
+    if (hits < 10) hits++, hos_log("wild2: haptic hit (life %d -> %d)", lives[i].before, now);
     if (mult == 1) return;
     const int32_t keep = mult ? lives[i].before - (lost + mult - 1) / mult : lives[i].before;
     memcpy(GP(lives[i].life_at), &keep, 4);
     static int logged;
     if (logged < 20) {
         logged++;
-        hos_log("pero: durability %d -> %d (game wanted %d)", lives[i].before, keep, now);
+        hos_log("wild2: durability %d -> %d (game wanted %d)", lives[i].before, keep, now);
     }
 }
 
@@ -280,6 +281,6 @@ void pero_stamina(Ctx *c) {
     static int logged;
     if (logged < 5) {
         logged++;
-        hos_log("pero: stamina not drained");
+        hos_log("wild2: stamina not drained");
     }
 }

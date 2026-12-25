@@ -17,7 +17,7 @@ extern const uint8_t pero_art_end[] __attribute__((visibility("hidden")));
 
 const uint8_t *pero_notes_art(int *w, int *h) {
     const long size = pero_art_end - pero_art_start;
-    hos_log("pero: menu pictures %ld bytes (%s)", size, size == (long)ART_W * ART_H * 4 ? "in use" : "none, old menu");
+    hos_log("wild2: menu pictures %ld bytes (%s)", size, size == (long)ART_W * ART_H * 4 ? "in use" : "none, old menu");
     if (size != (long)ART_W * ART_H * 4) return 0;
     *w = ART_W, *h = ART_H;
     return pero_art_start;

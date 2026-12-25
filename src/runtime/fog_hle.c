@@ -120,11 +120,11 @@ static void sarc_patch(uint8_t *pack, size_t size, int level) {
         if (name + sizeof want > size || memcmp(pack + name, want, sizeof want)) continue;
         const size_t from = (size_t)data_at + get32(e + 8), to = (size_t)data_at + get32(e + 12);
         if (to > size || to <= from) {
-            hos_log("pero: fog not changed, the pack was read in pieces (%zu bytes)", size);
+            hos_log("wild2: fog not changed, the pack was read in pieces (%zu bytes)", size);
             return;
         }
         const int changed = fog_patch(pack + from, to - from, level);
-        hos_log("pero: fog level %d, %d values changed", level, changed);
+        hos_log("wild2: fog level %d, %d values changed", level, changed);
         return;
     }
 }

@@ -73,7 +73,7 @@ void pero_cooldown_apply(int rune, int champion) {
                     logged++;
                     float f;
                     memcpy(&f, &now, 4);
-                    hos_log("pero: param %s = %.1f", params[p].name, f);
+                    hos_log("wild2: param %s = %.1f", params[p].name, f);
                 }
             }
             const uint32_t base = objects[o].base[p];

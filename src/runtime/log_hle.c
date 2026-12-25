@@ -1,14 +1,15 @@
 /* log.txt for bug reports: everything the game and the kit write to standard error.
 
-   /data/perounce/log.txt        this session
-   /data/perounce/log.old.txt    the earlier part of this session, once log.txt has reached LOG_MAX
-   /data/perounce/log.prev.txt   the session before, so starting the game again after a crash does not lose its log
+   /data/wild2recomp/log.txt        this session
+   /data/wild2recomp/log.old.txt    the earlier part of this session, once log.txt has reached LOG_MAX
+   /data/wild2recomp/log.prev.txt   the session before, so starting the game again after a crash does not lose its log
 
    One file write can take about 60 ms on the console, so no game thread ever touches the file:
    - every stderr line already goes through a pipe to one reader thread, which passes it on to klog. We replace that reader
      (scripts/runtime_patch.py renames ps5_klog_capture_stderr) and also copy the line into a buffer in memory;
    - a second thread writes the buffer to the file once a second.
    When the crash handler reports a signal, the buffer is written at once, because the process is about to end. */
+#include "app_name.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
@@ -21,7 +22,7 @@
 
 #define VERSION "0.1.1-beta"
 #ifndef LOG_DIR
-#define LOG_DIR "/data/perounce"
+#define LOG_DIR APP_DIR
 #endif
 #ifndef LOG_MAX
 #define LOG_MAX (4 << 20) /* bytes per file */
@@ -168,7 +169,7 @@ int pero_debug_out(int channel, const char *text) {
     return r;
 }
 
-/* Saves, menu settings and trophies go to /data/perounce/user. The kit's own choice is the user folder beside eboot.bin, but
+/* Saves, menu settings and trophies go to /data/wild2recomp/user. The kit's own choice is the user folder beside eboot.bin, but
    the PS5 stores replace that whole folder on an update, and the saves would go with it. The kit keeps a folder that is
    already set (hos_main.c). If ours cannot be made, the kit's choice stays. */
 static const char *choose_user_dir(void) {
