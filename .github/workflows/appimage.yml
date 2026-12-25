@@ -1,0 +1,94 @@
+# The Linux builder as an AppImage. It holds only our scripts and open-source tools: never the game, nor anything made from it.
+name: appimage
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["packaging/**", "builder/**", ".github/workflows/appimage.yml"]
+
+concurrency:
+  group: appimage-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  appimage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 lld-18 llvm-18 zstd squashfs-tools patchelf
+
+      - name: Make the AppImage
+        run: ./packaging/appimage.sh
+
+      - name: Cache ps5-kit
+        uses: actions/cache@v6
+        with:
+          path: ~/ps5-kit-test/ps5-kit
+          key: ps5-kit-test-${{ hashFiles('builder/build.py') }}
+
+      # Clean systems without our build tools: this shows whether anything is missing from the AppImage.
+      - name: Self-test on Ubuntu, Debian, Fedora and Arch
+        run: |
+          mkdir -p ~/ps5-kit-test
+          for image in ubuntu:24.04 debian:13 fedora:latest archlinux:latest; do
+            echo "::group::$image"
+            docker run --rm -v "$PWD/dist:/dist:ro" -v "$HOME/ps5-kit-test:/kit" "$image" bash -c '
+              set -e
+              mkdir -p ~/Wild2Recomp-builder /kit/ps5-kit && touch ~/Wild2Recomp-builder/.wild2recomp
+              ln -s /kit/ps5-kit ~/Wild2Recomp-builder/ps5-kit
+              /dist/Wild2Recomp-x86_64.AppImage --appimage-extract-and-run --selftest'
+            echo "::endgroup::"
+          done
+
+      - name: Open the builder page
+        run: |
+          export WILD2_DATA="$RUNNER_TEMP/data" PORT=8123
+          ./dist/Wild2Recomp-x86_64.AppImage --appimage-extract-and-run --no-browser > page.log 2>&1 &
+          for i in $(seq 30); do url=$(grep -o 'http://127[^ ]*' page.log) && break; sleep 1; done
+          curl -sSf "$url" | grep '<title>'
+          curl -sSf "${url}state"
+          curl -sSf -X POST "${url}quit" > /dev/null
+          wait
+          cat page.log
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Wild2Recomp-linux-windows
+          path: |
+            dist/Wild2Recomp-x86_64.AppImage
+            packaging/Wild2Recomp.bat
+          if-no-files-found: error
+          retention-days: 14
+
+  # The same files on Windows, through the starter people double-click.
+  windows:
+    needs: appimage
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: Wild2Recomp-linux-windows
+          path: files
+
+      - name: Install Ubuntu in WSL
+        shell: pwsh
+        run: |
+          wsl --install -d Ubuntu-24.04 --no-launch --web-download
+          wsl --set-default Ubuntu-24.04
+          wsl --list --verbose
+
+      - name: Self-test through Wild2Recomp.bat
+        shell: cmd
+        run: |
+          for /r files %%f in (*.AppImage *.bat) do move "%%f" . >nul
+          call Wild2Recomp.bat --selftest

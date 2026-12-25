@@ -1,0 +1,122 @@
+![Wild2Recomp: an adventurer glides over green hills, next to a smiling old handheld console](docs/banner.jpg)
+
+# Wild2Recomp
+
+A static recompilation project that runs the **Nintendo Switch 2 Edition** of *The Legend of Zelda: Breath of the Wild* on a jailbroken PS5, from your own copy of the game.
+
+> **Status: beta.** The main story has been played through to the credits on one PS5, but there are still bugs. Only game version **1.9.0 with DLC v3** has been tested.
+
+## No game files here
+
+This repository contains only our own code, scripts and artwork. It does **not** contain the game, its code, its assets, keys, or a ready-to-run `eboot.bin`. Please do not ask for them.
+
+You bring your own dump and build on your own computer. Everything made by the build (`work/`, `eboot.bin`, `image.bin`) is derived from the game: **keep it to yourself and do not upload it.**
+
+This is an unofficial fan project. It is not affiliated with or endorsed by Nintendo or Sony.
+
+## What it adds
+
+- In-game menu (**L3 + R3**): stats, Shrine and Korok radar, notes, settings
+- Options for weapon durability, stamina, rune and champion cooldowns, fog, and a 30 fps limit
+- DualSense haptics, bow tension on R2, and gyro aiming
+- PS5 pop-up notifications for 35 custom milestones (see [TROPHY.md](TROPHY.md)); these are not real PSN trophies
+- PS5 on-screen keyboard for naming horses
+
+Settings are saved on the console and can be changed while playing. Fog needs a game restart.
+
+### The in-game menu
+
+Captured on a PS5.
+
+| Stats | Radar |
+|---|---|
+| ![Stats tab: play time, places visited, Shrines and Koroks](docs/menu-stats.jpg) | ![Radar tab: nearest Shrines and Koroks around Link](docs/menu-radar.jpg) |
+
+| Notes | Settings |
+|---|---|
+| ![Notes tab: short texts about places already visited](docs/menu-notes.jpg) | ![Settings tab: durability, stamina, cooldowns, fog, FPS limit and radar](docs/menu-settings.jpg) |
+
+## Known issues
+
+- Frame rate is not a steady 60 fps. It moves around, and heavy fights are often near 30 fps
+- The camera rune does not show target names
+- Sound and picture can be slightly out of sync in some memories
+- Thin dark lines can appear on the ground near Link
+- The online Zelda Notes service does not work; our offline menu opens instead
+
+## Building
+
+On a Mac you need **Apple Silicon**, about **5 GB of free space**, and your own decrypted `.nup` dump of game version 1.9.0. The dump must hold the game, its update and the Switch 2 Edition data in one file. The Expansion Pass (DLC) is optional.
+
+1. Download this repository and open `Wild2Recomp.command`. A page opens in your browser. It runs only on your Mac and nothing is uploaded.
+2. Choose your `.nup` file. The page lists anything that is missing and the command that installs it.
+3. Press **Build**. The first build took about 30 minutes on our test Mac; later builds reuse what has not changed and take a minute or two.
+4. Press **Open folder** and follow the steps on the page to copy the result to your PS5.
+
+If macOS will not open the file, right-click it and choose **Open**.
+
+### Linux and Windows (experimental)
+
+There is also an AppImage that brings every tool it needs. Its tools are tested automatically on Ubuntu, Debian, Fedora and Arch, but **nobody has reported a full game build on Linux or Windows yet**. If you try it, please tell us how it went.
+
+It needs a 64-bit PC, at least 4 GB of memory, about 5 GB of free space, and Linux from 2024 or later (Ubuntu 24.04, Debian 13, Fedora 40, or newer). It keeps its files in `~/Wild2Recomp-builder`.
+
+- **Linux:** make `Wild2Recomp-x86_64.AppImage` executable and open it. If it does not start, run it with `--appimage-extract-and-run`.
+- **Windows:** install WSL once with `wsl --install -d Ubuntu-24.04` in an administrator PowerShell, then restart. Put `Wild2Recomp.bat` next to the AppImage and double-click it. Keep the PC from going to sleep during the build.
+
+If something fails, run it with `--selftest` and include the output in your bug report.
+
+### What the Mac builder uses
+
+The builder needs these [Homebrew](https://brew.sh) packages:
+
+```bash
+brew install llvm@18 python zstd
+```
+
+It also downloads [ps5-kit](https://github.com/Cloudiny/dkb-ps5-recomp/releases/tag/ps5-kit-v1), the source of ps5-native-tool, and a few Python packages. To use a kit you already have, put it in `~/ps5-kit` or set `PS5_KIT`.
+
+Prefer the terminal? This does the same thing:
+
+```bash
+python3 builder/build.py /path/to/dump.nup
+```
+
+### Optional artwork
+
+- `scripts/title_art.py` makes the home screen icon and wallpaper from two ordinary pictures.
+- Put your own `icon0.png`, `pic0.dds`, `pic1.dds` or `snd0.at9` in `title-local/sce_sys/`. That folder is ignored by Git.
+- `scripts/title_logo.py` replaces the banner on the title screen. [`title/art/banner.png`](title/art/banner.png) is a placeholder you can use.
+
+## Contributing
+
+Pull requests and issues are welcome. This is a spare-time project, so I will get to them when I can. Please be patient.
+
+### Reporting a bug
+
+Say what you were doing, your console and its firmware, and attach the log. The game writes it by itself. Get it over FTP from `/data/perounce` on the PS5:
+
+| File | What it holds |
+|---|---|
+| `log.txt` | The last time you played |
+| `log.prev.txt` | The time before that. Send this one if you started the game again after a crash |
+| `log.old.txt` | The earlier part of a long session, if there is one |
+
+The log holds the firmware version, your menu settings, the name of your dump file, and what the game was doing. Never attach game files, keys, saves, or build output.
+
+## Credits
+
+This project stands on other people's work:
+
+- [ps5-kit](https://github.com/Cloudiny/dkb-ps5-recomp) by Cloudiny (GPL-3.0): the ready-made kit we build with
+- Longshot by MagicBeanDev, and its PS5 ports PS5_Longshot and PS5_Hookshot (GPL-3.0): the translator, runtime and renderer inside the kit
+- [PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan) by mihawk-99 (GPL-3.0-or-later): Vulkan on the PS5 and ps5-native-tool, plus PS5_MihawkGen
+- Eden and suyu (GPL-3.0): the shader recompiler and texture decoders
+- Mesa RADV, ps5-payload-sdk, PS5SX2's port of lsfg-vk, Dear ImGui, sirit, FFmpeg, dav1d, libopus, zstd and LLVM
+- [zeldaret/botw](https://github.com/zeldaret/botw): reference for how the game works
+
+The kit's `NOTICE.md` lists every part and its licence.
+
+## License
+
+[GPL-3.0](LICENSE). This covers our code only, not the game. *The Legend of Zelda* and related names belong to Nintendo.

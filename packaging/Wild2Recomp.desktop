@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Wild2Recomp
+Comment=Build Wild2Recomp for the PS5 from your own game dump
+Exec=AppRun %f
+Icon=wild2recomp
+Categories=Utility;
+Terminal=false

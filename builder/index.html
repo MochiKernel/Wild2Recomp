@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wild2Recomp Builder</title>
+<link rel="icon" href="icon.png">
+<style>
+  :root {
+    --ground: #0b1a21; --panel: #10262e; --edge: #24454f; --ink: #f4ead2; --soft: #a3b8b8;
+    --gold: #e8b75a; --cyan: #63d3e6; --bad: #ff8f7d; --good: #8fdc9a;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink);
+    background: linear-gradient(#143943, var(--ground) 420px) no-repeat var(--ground);
+    font: 16px/1.5 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  }
+  main { max-width: 680px; margin: 0 auto; padding: 40px 20px 64px; }
+  header { display: flex; align-items: center; gap: 18px; margin-bottom: 32px; }
+  header img { width: 76px; height: 76px; border-radius: 16px; }
+  h1 { font: 500 32px/1.1 Futura, "Avenir Next", sans-serif; margin: 0 0 4px; letter-spacing: .01em; }
+  header p { margin: 0; color: var(--soft); }
+  h2 { font-size: 18px; font-weight: 600; margin: 0 0 12px; }
+  section { border-top: 1px solid var(--edge); padding: 24px 0; }
+  [hidden] { display: none !important; }
+  button {
+    font: inherit; font-weight: 600; color: var(--ink); background: none; cursor: pointer;
+    border: 1px solid var(--edge); border-radius: 8px; padding: 9px 16px; white-space: nowrap;
+  }
+  button:hover:not(:disabled) { border-color: var(--cyan); }
+  button:focus-visible, summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  button.main { background: var(--gold); border-color: var(--gold); color: #17242a; padding: 11px 26px; }
+  button.main:hover:not(:disabled) { background: #f3c974; border-color: #f3c974; }
+  button:disabled { opacity: .45; cursor: default; }
+  .file { display: flex; gap: 16px; align-items: center; justify-content: space-between; }
+  .file p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .soft { color: var(--soft); }
+  ul, ol { list-style: none; margin: 0; padding: 0; }
+  .checks li { display: grid; grid-template-columns: 24px 230px 1fr; gap: 4px 10px; padding: 6px 0; }
+  .checks svg, .steps svg { width: 18px; height: 18px; margin-top: 3px; }
+  .checks .note { color: var(--soft); }
+  .checks .no .note { color: var(--bad); }
+  .fix { grid-column: 3; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  code { font: 14px/1.5 ui-monospace, Menlo, monospace; background: #07141a; border-radius: 6px; padding: 5px 9px; overflow-wrap: anywhere; }
+  .fix button { padding: 3px 11px; font-size: 14px; }
+  .go { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .go p { margin: 0; }
+  .steps li { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; padding: 5px 0; color: var(--soft); }
+  .steps .now { color: var(--ink); font-weight: 600; }
+  .steps span:last-child { font-variant-numeric: tabular-nums; font-weight: 400; }
+  .bar { height: 8px; border-radius: 4px; background: #07141a; overflow: hidden; margin: 18px 0; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--cyan); border-radius: 4px; transition: width .4s; }
+  .message { background: var(--panel); border-radius: 10px; padding: 18px 20px; }
+  .message p { margin: 0 0 12px; overflow-wrap: anywhere; }
+  .message ol { list-style: decimal; padding-left: 22px; margin-bottom: 16px; }
+  .message li { padding: 3px 0; overflow-wrap: anywhere; }
+  .message.bad { border: 1px solid var(--bad); }
+  details { margin-top: 18px; }
+  summary { cursor: pointer; color: var(--soft); }
+  pre { font: 13px/1.5 ui-monospace, Menlo, monospace; background: #07141a; color: var(--soft); border-radius: 8px;
+        padding: 12px 14px; height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .spin { animation: spin 1.1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } .bar i { transition: none; } }
+  @media (max-width: 560px) {
+    .file { flex-direction: column; align-items: flex-start; }
+    .checks li { grid-template-columns: 24px 1fr; }
+    .checks .note, .fix { grid-column: 2; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon.png" alt="">
+    <div><h1>Wild2Recomp</h1><p>Build the PS5 version from your own game file.</p></div>
+  </header>
+
+  <section>
+    <h2>Game file</h2>
+    <div class="file">
+      <p id="nup" class="soft">No file chosen. You need a decrypted .nup dump.</p>
+      <button id="choose">Choose file</button>
+    </div>
+  </section>
+
+  <section id="ready">
+    <h2>Requirements</h2>
+    <ul id="checks" class="checks"></ul>
+  </section>
+
+  <section id="work" hidden>
+    <h2 id="working">Building</h2>
+    <div class="bar" role="progressbar" aria-label="Build progress" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <ol id="steps" class="steps"></ol>
+  </section>
+
+  <section id="finished" hidden>
+    <div class="message">
+      <h2>Your build is ready</h2>
+      <ol>
+        <li>Open the folder below. Copy what is inside <b>data</b> into <b>/data</b> on the PS5. Merge, do not replace.</li>
+        <li>Copy your game file to <b>/data/perounce</b> and keep the same name: <span id="name"></span></li>
+        <li>Start the game from the PS5 home screen.</li>
+      </ol>
+      <p class="soft">These files are made from your game. Please do not share or upload them.</p>
+      <button id="open" class="main">Open folder</button>
+    </div>
+  </section>
+
+  <section id="failed" hidden>
+    <div class="message bad" role="alert"><h2>The build stopped</h2><p id="error"></p><p class="soft">Finished steps are kept, so trying again is quicker.</p></div>
+  </section>
+
+  <section>
+    <div class="go">
+      <button id="build" class="main">Build</button>
+      <button id="cancel" hidden>Cancel build</button>
+      <button id="again">Check again</button>
+      <p id="hint" class="soft"></p>
+    </div>
+    <details><summary>Show log</summary><pre id="log">Nothing yet.</pre></details>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const icons = {
+  yes: '<svg viewBox="0 0 18 18" fill="none" stroke="var(--good)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="OK"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg>',
+  no: '<svg viewBox="0 0 18 18" fill="none" stroke="var(--bad)" stroke-width="2.2" stroke-linecap="round" role="img" aria-label="Problem"><path d="M4.5 4.5l9 9m0-9l-9 9"/></svg>',
+  get: '<svg viewBox="0 0 18 18" fill="none" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Will be downloaded"><path d="M9 3v8m-3.5-3L9 11.5 12.5 8M3.5 15h11"/></svg>',
+  now: '<svg class="spin" viewBox="0 0 18 18" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" role="img" aria-label="In progress"><path d="M9 2.5a6.5 6.5 0 1 1-6.5 6.5"/></svg>',
+  wait: '<svg viewBox="0 0 18 18" fill="none" stroke="var(--edge)" stroke-width="2" role="img" aria-label="Waiting"><circle cx="9" cy="9" r="4"/></svg>',
+};
+// share of the bar for each step, roughly matching the real time
+const weight = [1, 2, 1, 6, 88, 1, 1];
+let shown = "";
+
+const cell = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+const icon = kind => { const e = document.createElement("span"); e.innerHTML = icons[kind]; return e; };
+
+function draw(s) {
+  const now = JSON.stringify(s);
+  if (now === shown) return;
+  shown = now;
+  const file = s.nup.split("/").pop();
+  $("nup").textContent = file || "No file chosen. You need a decrypted .nup dump.";
+  $("nup").className = file ? "" : "soft";
+  $("name").textContent = file;
+
+  $("checks").replaceChildren(...s.checks.map(c => {
+    const li = cell("li", "", c.ok === false ? "no" : "");
+    li.append(icon(c.ok === null ? "get" : c.ok ? "yes" : "no"), cell("span", c.name), cell("span", c.note, "note"));
+    if (c.fix) {
+      const fix = cell("div", "", "fix"), copy = cell("button", "Copy");
+      copy.onclick = async () => { await navigator.clipboard.writeText(c.fix); copy.textContent = "Copied"; };
+      fix.append(cell("code", c.fix), copy);
+      li.append(fix);
+    }
+    return li;
+  }));
+
+  const blocked = s.checks.some(c => c.ok === false);
+  const part = s.progress && s.progress[1] ? s.progress[0] / s.progress[1] : 0;
+  let total = 0;
+  weight.forEach((w, i) => { if (i + 1 < s.step) total += w; else if (i + 1 === s.step) total += w * part; });
+  if (s.done) total = 100;
+  $("work").hidden = !s.running;
+  $("ready").hidden = s.running;
+  document.querySelector(".bar i").style.width = total + "%";
+  document.querySelector(".bar").setAttribute("aria-valuenow", Math.round(total));
+  $("steps").replaceChildren(...s.steps.map((name, i) => {
+    const n = i + 1, li = cell("li", "", n === s.step ? "now" : "");
+    li.append(icon(n < s.step ? "yes" : n === s.step ? "now" : "wait"), cell("span", name),
+              cell("span", n === s.step && s.progress ? (s.progress[1] === 100 ? s.progress[0] + "%" : s.progress[0] + " of " + s.progress[1]) : ""));
+    return li;
+  }));
+
+  $("finished").hidden = !s.done;
+  $("failed").hidden = !s.error || s.running;
+  $("error").textContent = s.error;
+  $("build").hidden = s.running;
+  $("build").textContent = s.done ? "Build again" : s.error ? "Try again" : "Build";
+  $("build").classList.toggle("main", !s.done);
+  $("build").disabled = !s.nup || blocked;
+  $("cancel").hidden = !s.running;
+  $("again").hidden = s.running;
+  $("choose").disabled = s.running;
+  $("hint").textContent = s.running ? "The first build takes about 30 minutes or more. You can use your computer, but it may feel slower."
+    : !s.nup ? "Choose your game file to start." : blocked ? "Fix the items marked in red, then check again." : "";
+
+  const log = $("log"), end = log.scrollTop + log.clientHeight > log.scrollHeight - 30;
+  log.textContent = s.log.length ? s.log.join("\n") : "Nothing yet.";
+  if (end) log.scrollTop = log.scrollHeight;
+}
+
+async function send(action) {
+  try {
+    const r = await fetch(action, { method: action === "state" ? "GET" : "POST" });
+    const s = await r.json();
+    if (!s.busy) draw(s);
+    lost(false);
+  } catch { lost(true); }
+}
+function lost(yes) {
+  if (yes) { $("hint").textContent = "The builder was closed. Open Wild2Recomp again."; shown = ""; }
+  for (const b of document.querySelectorAll("button")) if (yes) b.disabled = true;
+}
+for (const id of ["choose", "build", "cancel", "open"]) $(id).onclick = () => send(id);
+$("again").onclick = () => send("check");
+send("state");
+setInterval(() => send("state"), 1000);
+</script>
+</body>
+</html>

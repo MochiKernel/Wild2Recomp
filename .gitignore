@@ -1,0 +1,52 @@
+# Build output
+build/
+out/
+dist/
+
+# Game-related work: generated code, dump links, shaders
+work/
+generated/
+exefs/
+romfs/
+shaders.pack
+shader_index.json
+*.shadercache
+
+# Game files and keys
+*.nsp
+*.xci
+*.nsz
+*.nup
+*.nca
+*.nso
+*.nro
+*.npdm
+*.tik
+*.cert
+*.keys
+prod.keys
+title.keys
+
+# PS5 binaries and archives
+eboot.bin
+image.bin
+*.elf
+*.prx
+*.ffpkg
+*.tar.zst
+
+# Local tools
+ps5-kit/
+tools/bin/
+.DS_Store
+
+# Downloaded third-party sources
+tools/src/
+
+# Personal artwork (may be copyrighted)
+title-local/
+tools/venv/
+
+# Local tool settings
+.claude/
+__pycache__/

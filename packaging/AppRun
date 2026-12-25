@@ -1,0 +1,30 @@
+#!/bin/bash
+# Start of the AppImage. The AppImage itself is read-only, so the builder's scripts are copied to a folder in the user's home
+# (about 5 MB) and everything it makes stays there too. The big tools (Python, LLVM) are used from inside the AppImage.
+#   Wild2Recomp.AppImage [dump.nup]          open the builder page
+#   Wild2Recomp.AppImage --build dump.nup    build in the terminal
+#   Wild2Recomp.AppImage --selftest          check that every tool works on this computer; no game needed
+set -euo pipefail
+here=$(dirname -- "$(readlink -f -- "$0")")
+data=${WILD2_DATA:-$HOME/Wild2Recomp-builder}
+if [[ -d $data && ! -f $data/.wild2recomp && -n $(ls -A -- "$data") ]]; then
+    echo "$data already exists and is not a builder folder. Move it, or set WILD2_DATA to another folder." >&2
+    exit 1
+fi
+mkdir -p -- "$data"
+if [[ ! -f $data/.wild2recomp || $(<"$here/app/VERSION") != "$(<"$data/.wild2recomp")" ]]; then
+    : > "$data/.wild2recomp"
+    for part in builder scripts src title; do
+        rm -rf -- "${data:?}/$part"
+        cp -R -- "$here/app/$part" "$data/$part"
+    done
+    chmod -R u+w "$data/builder" "$data/scripts" "$data/src" "$data/title"
+    cp -- "$here/app/VERSION" "$data/.wild2recomp"
+fi
+export WILD2_PYTHON="$here/python/bin/python3" WILD2_LLVM="$here/llvm/bin"
+export SSL_CERT_FILE="$here/cacert.pem" PYTHONDONTWRITEBYTECODE=1 PATH="$here/bin:$PATH"
+case ${1:-} in
+    --build) shift; exec "$WILD2_PYTHON" -u "$data/builder/build.py" "$@" ;;
+    --selftest) exec "$WILD2_PYTHON" -u "$data/builder/selftest.py" ;;
+    *) exec "$WILD2_PYTHON" -u "$data/builder/app.py" "$@" ;;
+esac

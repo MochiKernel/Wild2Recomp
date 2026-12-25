@@ -1,0 +1,54 @@
+# Empty skeleton ONLY. Translated game code must never be built or
+# uploaded here: that part is built on your own computer.
+name: build-ps5
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: build-ps5-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  KIT_SHA256: 57f1c2a98b915eae28435387452bb91979a6b14847ffc9cc42a94903a4596081
+  KIT_URL: https://github.com/Cloudiny/dkb-ps5-recomp/releases/download/ps5-kit-v1/ps5-kit-v1.tar.zst
+
+jobs:
+  skeleton:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cache ps5-kit
+        uses: actions/cache@v6
+        with:
+          path: ~/ps5-kit
+          key: ps5-kit-${{ env.KIT_SHA256 }}
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 lld-18 ninja-build zstd
+
+      - name: Set up ps5-kit
+        run: |
+          if [ ! -f "$HOME/ps5-kit/kit/kit.json" ]; then
+            mkdir -p "$HOME/ps5-kit"
+            curl -sSfL -o kit.tar.zst "$KIT_URL"
+            echo "$KIT_SHA256  kit.tar.zst" | sha256sum -c -
+            tar --zstd -xf kit.tar.zst -C "$HOME/ps5-kit"
+          fi
+
+      - name: Build
+        run: PS5_KIT="$HOME/ps5-kit" ./scripts/build.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: eboot-skeleton
+          path: build/PPSA99300/eboot.bin
+          if-no-files-found: error
+          retention-days: 3

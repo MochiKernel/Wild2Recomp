@@ -1,0 +1,40 @@
+name: Bug report
+description: A crash, a graphics problem, or something that does not work
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not attach game files, keys, saves or build output (`eboot.bin`, `image.bin`).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Where you were in the game, what you did, and what you expected instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: again
+    attributes:
+      label: Does it happen again?
+      options: [Every time, Sometimes, Only once]
+    validations:
+      required: true
+  - type: input
+    id: console
+    attributes:
+      label: Console and system software
+      placeholder: PS5 Slim, 13.60
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        Drag the file here. It is on the PS5 in `/data/perounce`:
+        `log.txt` is the last time you played. If you have started the game again since the problem, send `log.prev.txt`.
+        If there is a `log.old.txt`, send it too.
+    validations:
+      required: true
