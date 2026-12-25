@@ -5,10 +5,10 @@
   "attribute": 0,
   "attribute2": 0,
   "attribute3": 139722816,
-  "conceptId": "99300",
+  "conceptId": "99330",
   "contentBadgeType": 1,
-  "contentId": "UP9000-PPSA99300_00-PEROOUNCEBOTW001",
-  "contentVersion": "01.000.000",
+  "contentId": "UP9000-PPSA99330_00-WILD2RECOMP00001",
+  "contentVersion": "01.000.001",
   "downloadDataSize": 256,
   "gameIntent": { "permittedIntents": [ { "intentType": "launchActivity" } ] },
   "kernel": { "flexibleMemorySize": 754974720 },
@@ -19,6 +19,6 @@
   "masterVersion": "01.00",
   "requiredSystemSoftwareVersion": "0x0000000000000000",
   "sdkVersion": "0x0000000000000000",
-  "titleId": "PPSA99300",
+  "titleId": "PPSA99330",
   "versionFileUri": ""
 }

@@ -22,6 +22,8 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK, DIST = os.path.join(ROOT, "work"), os.path.join(ROOT, "dist")
+with open(os.path.join(ROOT, "title", "sce_sys", "param.json"), encoding="utf-8") as _f:
+    TITLE_ID = json.load(_f)["titleId"]
 KIT_URL = "https://github.com/Cloudiny/dkb-ps5-recomp/releases/download/ps5-kit-v1/ps5-kit-v1.tar.zst"
 KIT_SHA256 = "57f1c2a98b915eae28435387452bb91979a6b14847ffc9cc42a94903a4596081"
 MAC, LINUX = sys.platform == "darwin", sys.platform == "linux"
@@ -140,7 +142,7 @@ def check(nup):
     add("ps5-kit", True if kit_dir() else None, "Found" if kit_dir() else "Will be downloaded (about 130 MB)")
     free = shutil.disk_usage(ROOT).free / 1e9
     # a folder that was built before reuses its own space
-    built = os.path.exists(os.path.join(WORK, "out", "PPSA99300", "eboot.bin"))
+    built = os.path.exists(os.path.join(WORK, "out", TITLE_ID, "eboot.bin"))
     need = 2 if built else NEED_GB
     add("Free disk space", free >= need, "%.1f GB free, %d GB needed" % (free, need))
     if nup:
@@ -300,7 +302,8 @@ def build(nup):
     leftover = os.path.join(WORK, "eboot.elf.new")
     if os.path.exists(leftover):
         os.remove(leftover)
-    clone(os.path.join(WORK, "out", "PPSA99300"), os.path.join(DIST, "data", "homebrew", "PPSA99300"))
+    shutil.rmtree(os.path.join(DIST, "data", "homebrew"), ignore_errors=True)   # a build with an older title ID
+    clone(os.path.join(WORK, "out", TITLE_ID), os.path.join(DIST, "data", "homebrew", TITLE_ID))
     clone(os.path.join(mods, "perounce-rstb"), os.path.join(DIST, "data", "perounce", "mods", "perounce-rstb"))
     with open(os.path.join(DIST, "READ ME FIRST.txt"), "w", encoding="utf-8") as f:
         f.write("Copy the contents of the \"data\" folder into /data on the PS5 (merge, do not replace).\n"

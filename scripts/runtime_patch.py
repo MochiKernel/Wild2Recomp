@@ -118,6 +118,10 @@ RENAME["host_ps5_hos_sdl_ps5.o"] = {"hos_sdl_pads_update": "pero_kit_pads_update
 RENAME["host_nn_vi.o"] = {"hos_vi_native_interval": "pero_kit_vi_native_interval",
                           "hos_vi_native_acquire": "pero_kit_vi_native_acquire"}  # pacing_hle.c
 WEAKEN.setdefault("host_nn_vi.o", [])
+# The shader table needs its lock when several threads record (src/runtime/shader_lock_hle.c).
+WEAKEN["vk_vk_vk_shader.o"] = []
+RENAME["vk_vk_vk_shader.o"] = {"_ZN5mkwvk17program_code_keysERKNS_8NvnStateE": "pero_kit_program_code_keys",
+                               "_ZN5mkwvk16compute_code_keyERKNS_8NvnStateE": "pero_kit_compute_code_key"}
 _TILING = "ENSt3__14spanIhLm18446744073709551615EEENS2_IKhLm18446744073709551615EEEjjjjjjj"
 RENAME["vk_third_party_suyu_video_core_textures_decoders.o"] = {
     "_ZN5Tegra7Texture16UnswizzleTexture" + _TILING: "pero_kit_UnswizzleTexture",

@@ -49,6 +49,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: eboot-skeleton
-          path: build/PPSA99300/eboot.bin
+          path: build/PPSA99330/eboot.bin
           if-no-files-found: error
           retention-days: 3

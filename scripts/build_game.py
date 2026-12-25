@@ -28,7 +28,7 @@ args = args.parse_args()
 
 kit = os.path.join(base, "kit")
 info = json.load(open(os.path.join(kit, "kit.json")))
-info["title_id"] = "PPSA99300"
+info["title_id"] = json.load(open(os.path.join(root, "title", "sce_sys", "param.json")))["titleId"]
 # The kit compiles game code with -O1. We use -O2 to cut CPU time per frame (aiming for 60 fps). To go back: PERO_GAME_OPT=-O1.
 info["game_flags"] = [os.environ.get("PERO_GAME_OPT", "-O2") if f == "-O1" else f for f in info["game_flags"]]
 work = os.path.join(root, "work")
@@ -84,6 +84,9 @@ with open(os.path.join(app, "hookshot_test_env.txt"), "w", encoding="utf-8", new
     env.write("HOS_VIDEO_INPUT_LIMIT=0\n")
     # BotW's video is drawn and then goes through the upscaler chain (10 programs); the kit drops that chain on AMD GPUs -> black screen
     env.write("RX_VK_NETWORK_KEEP=all\n")
+    # Load each program when the game makes it. After a first session with an empty shader cache the kit switches to loading all
+    # of them before the title: 75 s at every start, and one pipeline that never finished (button icons were missing after it).
+    env.write("RX_VK_LOAD=create\n")
     # Record big command buffers on 4 threads. Busy fields went from 28 to 36 fps (render thread submits 22 -> 11 ms a frame).
     # Replaces RX_VK_RECORDER=thread: the kit allows only one of the two. If graphics break, remove this line.
     env.write("RX_VK_PARALLEL=4\n")

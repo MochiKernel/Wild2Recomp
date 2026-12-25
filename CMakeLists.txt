@@ -56,7 +56,7 @@ if(NOT PS5_NATIVE_TOOL AND CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
 endif()
 
 if(PS5_NATIVE_TOOL)
-    set(APP "${CMAKE_BINARY_DIR}/PPSA99300")
+    set(APP "${CMAKE_BINARY_DIR}/PPSA99330")
     # title-local/ (not in Git) overrides title/: for personal artwork.
     file(GLOB_RECURSE TITLE_FILES CONFIGURE_DEPENDS
         "${CMAKE_SOURCE_DIR}/title/*" "${CMAKE_SOURCE_DIR}/title-local/*")

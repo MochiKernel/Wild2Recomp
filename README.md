@@ -26,6 +26,8 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Nint
 
 Settings are saved on the console and can be changed while playing. Fog needs a game restart.
 
+Your saves and settings are in `/data/perounce/user` on the PS5. They are outside the game's folder, so updating or removing the game does not touch them. **Version 0.1.0 kept them in `/data/homebrew/PPSA99300/user`:** copy that folder to `/data/perounce/user` before you start a newer version, then remove the old game.
+
 ### The in-game menu
 
 Captured on a PS5.
@@ -54,6 +56,8 @@ On a Mac you need **Apple Silicon**, about **5 GB of free space**, and your own 
 2. Choose your `.nup` file. The page lists anything that is missing and the command that installs it.
 3. Press **Build**. The first build took about 30 minutes on our test Mac; later builds reuse what has not changed and take a minute or two.
 4. Press **Open folder** and follow the steps on the page to copy the result to your PS5.
+
+If the game does not appear on the home screen and ShadowMountPlus says "Register failed", restart the PS5, jailbreak it again and wait a minute.
 
 If macOS will not open the file, right-click it and choose **Open**.
 

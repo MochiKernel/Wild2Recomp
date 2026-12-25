@@ -15,10 +15,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
 
-#define VERSION "0.1.0-beta"
+#define VERSION "0.1.1-beta"
 #ifndef LOG_DIR
 #define LOG_DIR "/data/perounce"
 #endif
@@ -27,6 +28,7 @@
 #endif
 #define BUFFER (1 << 20) /* more than a second of the busiest log seen so far */
 
+extern const char *hos_user_dir; /* nn_fs.c: the folder for saves and settings */
 int sceKernelDebugOutText(int channel, const char *text);
 struct sw_version { size_t size; char text[0x1c]; uint32_t version; };
 int32_t sceKernelGetSystemSwVersion(struct sw_version *version);
@@ -166,6 +168,20 @@ int pero_debug_out(int channel, const char *text) {
     return r;
 }
 
+/* Saves, menu settings and trophies go to /data/perounce/user. The kit's own choice is the user folder beside eboot.bin, but
+   the PS5 stores replace that whole folder on an update, and the saves would go with it. The kit keeps a folder that is
+   already set (hos_main.c). If ours cannot be made, the kit's choice stays. */
+static const char *choose_user_dir(void) {
+    static const char dir[] = LOG_DIR "/user";
+    struct stat info;
+    mkdir(LOG_DIR, 0777);
+    mkdir(dir, 0777);
+    if (stat(dir, &info) || !S_ISDIR(info.st_mode)) return "beside the game (" LOG_DIR "/user could not be made)";
+    hos_user_dir = dir;
+    setenv("HOS_OPTIONS_FILE", LOG_DIR "/user/longshot_options.ini", 0);
+    return dir;
+}
+
 /* In place of the kit's ps5_klog_capture_stderr, called first thing in main(). 0, or -1 with stderr left alone. */
 int pero_log_capture(const char *title) {
     pthread_t thread;
@@ -173,6 +189,7 @@ int pero_log_capture(const char *title) {
     clock_gettime(CLOCK_MONOTONIC, &begin);
     snprintf(prefix, sizeof prefix, "%s", title ? title : "");
 
+    const char *saves = choose_user_dir();
     rename(LOG_DIR "/log.txt", LOG_DIR "/log.prev.txt");
     unlink(LOG_DIR "/log.old.txt");
     file = open(LOG_DIR "/log.txt", O_WRONLY | O_CREAT | O_TRUNC, 0666);
@@ -191,5 +208,6 @@ int pero_log_capture(const char *title) {
     struct sw_version sw = {sizeof sw, "", 0};
     fprintf(stderr, "Wild2Recomp " VERSION " by MochiKernel, built on ps5-kit (Cloudiny) and Longshot (MagicBeanDev)\n");
     if (!sceKernelGetSystemSwVersion(&sw)) fprintf(stderr, "PS5 system software: %.*s\n", (int)sizeof sw.text, sw.text);
+    fprintf(stderr, "saves: %s\n", saves);
     return 0;
 }

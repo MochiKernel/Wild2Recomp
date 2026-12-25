@@ -221,3 +221,12 @@ A development log. "User" is the project owner, who tests on the PS5. Later entr
 - WSL gets half of the computer's memory; the builder checks for 3.5 GB or more.
 - Phase 4 (a full game build on Linux or Windows) is left to users: the README says it is experimental.
 - Home screen art: title/sce_sys/icon0.png and pic0.dds, made by scripts/title_art.py (its own BC7 encoder). build_game.py copies pic0 to pic1. A PS5 accepted the files; how they look there is not confirmed.
+
+## Version 0.1.1, 2026-12-25
+
+- Title ID is now PPSA99330. PPSA99300 belongs to another port in both PS5 stores. The ID is set in title/sce_sys/param.json only (plus CMakeLists.txt and build-ps5.yml for the skeleton).
+- Saves, settings and trophies moved to /data/perounce/user (log_hle.c, choose_user_dir). The stores replace the whole app folder on an update. Tested on PS5: old saves load, a new save is written there.
+- Crash about 28 s after Continue: with RX_VK_PARALLEL two functions of the kit read the shader table without its lock. shader_lock_hle.c takes it. 8 minutes and several starts on the PS5 without a crash since; it depends on timing, so watch for it.
+- RX_VK_LOAD=create: after a first session with an empty shader cache the kit loaded all shaders before the title at every start (75 s) and one pipeline never finished. Menu button icons were missing in that session and came back with this line and the old driver cache. Which of the two fixed it was not tested.
+- ShadowMountPlus can fail with "TitleDir bridge unavailable" when a new title is added. Restart the PS5 and jailbreak again.
+- Raise VERSION (log_hle.c) and contentVersion (param.json) together for each release.
