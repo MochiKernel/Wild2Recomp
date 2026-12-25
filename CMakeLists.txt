@@ -7,7 +7,8 @@ set(CMAKE_C_STANDARD 17)
 
 add_library(wild2recomp_obj OBJECT
     src/main.c
-    src/platform/log.c)
+    src/platform/log.c
+    src/platform/screen.c)
 target_include_directories(wild2recomp_obj PRIVATE src)
 target_compile_options(wild2recomp_obj PRIVATE -Wall -Wextra -Werror)
 if(WILD2RECOMP_SKIP_SHADERS)
@@ -56,27 +57,17 @@ if(NOT PS5_NATIVE_TOOL AND CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
 endif()
 
 if(PS5_NATIVE_TOOL)
-    set(APP "${CMAKE_BINARY_DIR}/PPSA99330")
-    # title-local/ (not in Git) overrides title/: for personal artwork.
-    file(GLOB_RECURSE TITLE_FILES CONFIGURE_DEPENDS
-        "${CMAKE_SOURCE_DIR}/title/*" "${CMAKE_SOURCE_DIR}/title-local/*")
-    set(LOCAL_ART_COMMAND "${CMAKE_COMMAND}" -E true)
-    if(IS_DIRECTORY "${CMAKE_SOURCE_DIR}/title-local")
-        set(LOCAL_ART_COMMAND "${CMAKE_COMMAND}" -E copy_directory "${CMAKE_SOURCE_DIR}/title-local" "${APP}")
-    endif()
+    set(APP "${CMAKE_BINARY_DIR}/store")   # scripts/store_zip.py adds the rest
     add_custom_command(
         OUTPUT "${APP}/eboot.bin"
-        COMMAND "${CMAKE_COMMAND}" -E make_directory "${APP}/sce_module"
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${APP}"
         COMMAND "${PS5_NATIVE_TOOL}" link --in "${ELF}" --out "${CMAKE_BINARY_DIR}/eboot.elf"
                 --stub-dir "${SDK_LIB}" --module-sdk 0x02000009 --companion-sdk 0x08050001
                 --file-name eboot.elf
         COMMAND "${PS5_NATIVE_TOOL}" self --sign --in "${CMAKE_BINARY_DIR}/eboot.elf"
                 --out "${APP}/eboot.bin" --magic 0x1D3D154F
         COMMAND "${PS5_NATIVE_TOOL}" self --inspect --file "${APP}/eboot.bin"
-        COMMAND "${CMAKE_COMMAND}" -E copy_directory "${CMAKE_SOURCE_DIR}/title" "${APP}"
-        COMMAND ${LOCAL_ART_COMMAND}
-        COMMAND "${CMAKE_COMMAND}" -E copy "${KIT}/title/sce_module/libc.prx" "${APP}/sce_module/libc.prx"
-        DEPENDS "${ELF}" ${TITLE_FILES}
+        DEPENDS "${ELF}"
         VERBATIM)
     add_custom_target(eboot ALL DEPENDS "${APP}/eboot.bin")
 else()

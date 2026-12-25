@@ -231,3 +231,12 @@ A development log. "User" is the project owner, who tests on the PS5. Later entr
 - RX_VK_LOAD=create: after a first session with an empty shader cache the kit loaded all shaders before the title at every start (75 s) and one pipeline never finished. Menu button icons were missing in that session and came back with this line and the old driver cache. Which of the two fixed it was not tested.
 - ShadowMountPlus can fail with "TitleDir bridge unavailable" when a new title is added. Restart the PS5 and jailbreak again.
 - Raise VERSION (log_hle.c) and contentVersion (param.json) together for each release.
+
+## Version 0.1.2 and the store app, 2026-12-25
+
+- src/main.c is no longer an empty skeleton: it is the small app for the PS5 stores. It shows store/screen.png (drawn by scripts/store_screen.py) and whether a .nup is in our folder. Tested on PS5 with its own ID (scripts/store_zip.py --test, PPSA99331): picture, QR code and closing are fine.
+- scripts/build.sh, then scripts/store_zip.py make dist/store/PPSA99330.zip. The zip must never hold a game build or anything from title-local/.
+- ProsperoStore offers an update when contentVersion goes up. The game build and the zip of one release have the same one, so a built game is only replaced by a newer release.
+- The tile is called Wild2Recomp. title-local/title-name.txt changes it for your own build.
+- What was really played: the opening area from the start. Ganon and the credits were tried with a completed save from elsewhere, so the game has not been played through.
+- Picture: the game's window is cropped to 2560x1440 and the console's framebuffers are 2560x1440.

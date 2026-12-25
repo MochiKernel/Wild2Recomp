@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the Wild2Recomp skeleton (macOS or Linux).
+# Build the small store app (src/main.c), without any game code. scripts/store_zip.py packages it.
 set -euo pipefail
 root=$(cd -- "$(dirname -- "$0")/.." && pwd)
 cmake -S "$root" -B "$root/build" -G Ninja \

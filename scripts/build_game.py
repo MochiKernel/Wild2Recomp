@@ -55,6 +55,10 @@ except pipeline.Stop as error:
 
 # Our identity and artwork override what comes with the kit.
 ours = json.load(open(os.path.join(root, "title", "sce_sys", "param.json")))
+name = os.path.join(root, "title-local", "title-name.txt")   # your own name for the tile, if you want one
+if os.path.exists(name):
+    with open(name, encoding="utf-8") as f:
+        ours["localizedParameters"]["en-US"]["titleName"] = f.read().strip()
 path = os.path.join(app, "sce_sys", "param.json")
 ours["attribute3"] = json.load(open(path))["attribute3"]
 for folder in ("title", "title-local"):

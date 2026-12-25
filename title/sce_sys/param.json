@@ -8,13 +8,13 @@
   "conceptId": "99330",
   "contentBadgeType": 1,
   "contentId": "UP9000-PPSA99330_00-WILD2RECOMP00001",
-  "contentVersion": "01.000.001",
+  "contentVersion": "01.000.002",
   "downloadDataSize": 256,
   "gameIntent": { "permittedIntents": [ { "intentType": "launchActivity" } ] },
   "kernel": { "flexibleMemorySize": 754974720 },
   "localizedParameters": {
     "defaultLanguage": "en-US",
-    "en-US": { "titleName": "Zelda BOTW" }
+    "en-US": { "titleName": "Wild2Recomp" }
   },
   "masterVersion": "01.00",
   "requiredSystemSoftwareVersion": "0x0000000000000000",

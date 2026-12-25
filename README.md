@@ -4,7 +4,7 @@
 
 A static recompilation project that runs the **Nintendo Switch 2 Edition** of *The Legend of Zelda: Breath of the Wild* on a jailbroken PS5, from your own copy of the game.
 
-> **Status: beta.** The main story has been played through to the credits on one PS5, but there are still bugs. Only game version **1.9.0 with DLC v3** has been tested.
+> **Status: beta.** On one PS5 I played the opening area from the start. Later parts, up to the final boss and the credits, were only tried with a completed save file. **Nobody has played it from beginning to end yet**, and there are still bugs. Only game version **1.9.0 with DLC v3** has been tested.
 
 **[Download the builder](https://github.com/MochiKernel/Wild2Recomp/releases)** (Mac, Linux and Windows), then follow [Building](#building).
 
@@ -18,6 +18,7 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Nint
 
 ## What it adds
 
+- Picture output at 1440p (2560x1440)
 - In-game menu (**L3 + R3**): stats, Shrine and Korok radar, notes, settings
 - Options for weapon durability, stamina, rune and champion cooldowns, fog, and a 30 fps limit
 - DualSense haptics, bow tension on R2, and gyro aiming
@@ -47,6 +48,12 @@ Captured on a PS5.
 - Sound and picture can be slightly out of sync in some memories
 - Thin dark lines can appear on the ground near Link
 - The online Zelda Notes service does not work; the offline menu opens instead
+
+## Installing from a PS5 store
+
+If you install Wild2Recomp from a PS5 homebrew store, you get a small app without any game code. It shows how to build the game from your own copy. Build it as described below and copy the result to the PS5: it has the same title ID, so it takes the small app's place.
+
+When you install a newer version from the store, the small app comes back. Build again with that version. Your saves stay.
 
 ## Building
 

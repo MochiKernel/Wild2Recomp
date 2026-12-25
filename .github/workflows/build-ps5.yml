@@ -1,4 +1,4 @@
-# Empty skeleton ONLY. Translated game code must never be built or
+# The small store app ONLY (src/main.c). Translated game code must never be built or
 # uploaded here: that part is built on your own computer.
 name: build-ps5
 
@@ -17,7 +17,7 @@ env:
   KIT_URL: https://github.com/Cloudiny/dkb-ps5-recomp/releases/download/ps5-kit-v1/ps5-kit-v1.tar.zst
 
 jobs:
-  skeleton:
+  store-app:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -44,11 +44,14 @@ jobs:
           fi
 
       - name: Build
-        run: PS5_KIT="$HOME/ps5-kit" ./scripts/build.sh
+        run: |
+          export PS5_KIT="$HOME/ps5-kit"
+          ./scripts/build.sh
+          python3 scripts/store_zip.py
 
       - uses: actions/upload-artifact@v7
         with:
-          name: eboot-skeleton
-          path: build/PPSA99330/eboot.bin
+          name: store-zip
+          path: dist/store/PPSA99330.zip
           if-no-files-found: error
           retention-days: 3
