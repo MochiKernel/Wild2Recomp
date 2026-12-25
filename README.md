@@ -90,7 +90,9 @@ python3 builder/build.py /path/to/dump.nup
 
 ## Contributing
 
-Pull requests and issues are welcome. This is a spare-time project, so I will get to them when I can. Please be patient.
+Pull requests are very welcome, and so are issues. This is a spare-time project, so I will get to them when I can. Please be patient.
+
+**Please test your change on a real console before you open a pull request.** You do not need to send proof such as screenshots or videos. Just say that you tested it and what you tried.
 
 ### Reporting a bug
 
