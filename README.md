@@ -10,7 +10,7 @@ A static recompilation project that runs the **Nintendo Switch 2 Edition** of *T
 
 ## No game files here
 
-This repository contains only our own code, scripts and artwork. It does **not** contain the game, its code, its assets, keys, or a ready-to-run `eboot.bin`. Please do not ask for them.
+This repository contains only my own code, scripts and artwork. It does **not** contain the game, its code, its assets, keys, or a ready-to-run `eboot.bin`. Please do not ask for them.
 
 You bring your own dump and build on your own computer. Everything made by the build (`work/`, `eboot.bin`, `image.bin`) is derived from the game: **keep it to yourself and do not upload it.**
 
@@ -26,7 +26,7 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Nint
 
 Settings are saved on the console and can be changed while playing. Fog needs a game restart.
 
-Your saves and settings are in `/data/wild2recomp/user` on the PS5. They are outside the game's folder, so updating or removing the game does not touch them. **Coming from version 0.1.0?** Copy `/data/homebrew/PPSA99300/user` to `/data/wild2recomp/user`, move your game file from `/data/perounce` to `/data/wild2recomp`, and remove the old game once your saves load. The options in our menu start again from the defaults.
+Your saves and settings are in `/data/wild2recomp/user` on the PS5. They are outside the game's folder, so updating or removing the game does not touch them. **Coming from version 0.1.0?** Copy `/data/homebrew/PPSA99300/user` to `/data/wild2recomp/user`, move your game file from `/data/perounce` to `/data/wild2recomp`, and remove the old game once your saves load. The options in the in-game menu start again from the defaults.
 
 ### The in-game menu
 
@@ -46,7 +46,7 @@ Captured on a PS5.
 - The camera rune does not show target names
 - Sound and picture can be slightly out of sync in some memories
 - Thin dark lines can appear on the ground near Link
-- The online Zelda Notes service does not work; our offline menu opens instead
+- The online Zelda Notes service does not work; the offline menu opens instead
 
 ## Building
 
@@ -54,7 +54,7 @@ On a Mac you need **Apple Silicon**, about **5 GB of free space**, and your own 
 
 1. Download **Source code (zip)** from the [Releases page](https://github.com/MochiKernel/Wild2Recomp/releases), unzip it and open `Wild2Recomp.command`. A page opens in your browser. It runs only on your Mac and nothing is uploaded.
 2. Choose your `.nup` file. The page lists anything that is missing and the command that installs it.
-3. Press **Build**. The first build took about 30 minutes on our test Mac; later builds reuse what has not changed and take a minute or two.
+3. Press **Build**. The first build took about 30 minutes on my Mac; later builds reuse what has not changed and take a minute or two.
 4. Press **Open folder** and follow the steps on the page to copy the result to your PS5.
 
 If the game does not appear on the home screen and ShadowMountPlus says "Register failed", restart the PS5, jailbreak it again and wait a minute.
@@ -63,7 +63,11 @@ If macOS will not open the file, right-click it and choose **Open**.
 
 ### Linux and Windows (experimental)
 
-There is also an AppImage on the [Releases page](https://github.com/MochiKernel/Wild2Recomp/releases) that brings every tool it needs. Its tools are tested automatically on Ubuntu, Debian, Fedora and Arch, but **nobody has reported a full game build on Linux or Windows yet**. If you try it, please tell us how it went.
+There is also an AppImage on the [Releases page](https://github.com/MochiKernel/Wild2Recomp/releases) that brings every tool it needs.
+
+**This is experimental because I do not have a PC to test on.** GitHub Actions checks that the tools run on Ubuntu, Debian, Fedora, Arch and Windows, but I have not done a full game build on Linux or Windows.
+
+**If it works for you, please [open an issue](https://github.com/MochiKernel/Wild2Recomp/issues) to confirm it.** Tell me your system, how long the build took, and whether the game starts on your PS5. If it does not work, tell me that too.
 
 It needs a 64-bit PC, at least 4 GB of memory, about 5 GB of free space, and Linux from 2024 or later (Ubuntu 24.04, Debian 13, Fedora 40, or newer). It keeps its files in `~/Wild2Recomp-builder`.
 
@@ -116,7 +120,7 @@ The log holds the firmware version, your menu settings, the name of your dump fi
 
 This project stands on other people's work:
 
-- [ps5-kit](https://github.com/Cloudiny/dkb-ps5-recomp) by Cloudiny (GPL-3.0): the ready-made kit we build with
+- [ps5-kit](https://github.com/Cloudiny/dkb-ps5-recomp) by Cloudiny (GPL-3.0): the ready-made kit this project builds with
 - Longshot by MagicBeanDev, and its PS5 ports PS5_Longshot and PS5_Hookshot (GPL-3.0): the translator, runtime and renderer inside the kit
 - [PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan) by mihawk-99 (GPL-3.0-or-later): Vulkan on the PS5 and ps5-native-tool, plus PS5_MihawkGen
 - Eden and suyu (GPL-3.0): the shader recompiler and texture decoders
@@ -127,4 +131,4 @@ The kit's `NOTICE.md` lists every part and its licence.
 
 ## License
 
-[GPL-3.0](LICENSE). This covers our code only, not the game. *The Legend of Zelda* and related names belong to Nintendo.
+[GPL-3.0](LICENSE). This covers my code only, not the game. *The Legend of Zelda* and related names belong to Nintendo.
