@@ -133,6 +133,7 @@ This project stands on other people's work:
 - Eden and suyu (GPL-3.0): the shader recompiler and texture decoders
 - Mesa RADV, ps5-payload-sdk, PS5SX2's port of lsfg-vk, Dear ImGui, sirit, FFmpeg, dav1d, libopus, zstd and LLVM
 - [zeldaret/botw](https://github.com/zeldaret/botw): reference for how the game works
+- [savegame-editors](https://github.com/marcrobledo/savegame-editors) by Marc Robledo (MIT): the save editor used while testing
 
 The kit's `NOTICE.md` lists every part and its licence.
 
