@@ -9,7 +9,7 @@ import merge_rstb
 import radar_data
 import splice
 
-BASE, UPGRADE = 0x01007EF00011E000, 0x01007EF00011F003   # the original game, and the data of the Switch 2 Edition
+BASE, NS2, UPGRADE = 0x01007EF00011E000, 0x04007EF00011E001, 0x01007EF00011F003
 SIZE_TABLE = "System/Resource/ResourceSizeTable.product.srsizetable"
 left = list(splice.SPLICES)
 
@@ -61,7 +61,8 @@ def after():
 def files(nup, out):
     radar_data.unzstd, radar_data.unyaz0 = _lift.unzstd, _lift.unyaz0
     dump = radar_data.Dump(nup)
-    table = [dump.read(dump.titles.index(title), SIZE_TABLE) for title in (BASE, UPGRADE)]
+    base = BASE if BASE in dump.titles else NS2
+    table = [dump.read(dump.titles.index(title), SIZE_TABLE) for title in (base, UPGRADE)]
     write(os.path.join(out, "size-table.bin"), size_table(*table))
     write(os.path.join(out, "radar.bin"), radar_data.binary(radar_data.collect(dump)))
 

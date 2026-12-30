@@ -24,6 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK, DIST = os.path.join(ROOT, "work"), os.path.join(ROOT, "dist")
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 from app_name import APP_DIR, APP_NAME  # noqa: E402
+from radar_data import Dump  # noqa: E402
 with open(os.path.join(ROOT, "title", "sce_sys", "param.json"), encoding="utf-8") as _f:
     TITLE_ID = json.load(_f)["titleId"]
 KIT_URL = "https://github.com/Cloudiny/dkb-ps5-recomp/releases/download/ps5-kit-v1/ps5-kit-v1.tar.zst"
@@ -36,6 +37,7 @@ PACKAGES = ["numpy", "capstone", "lz4", "zstandard"]   # needed by the kit's tra
 BASE, NS2, UPGRADE = 0x01007EF00011E000, 0x04007EF00011E001, 0x01007EF00011F003   # original game, Switch 2 Edition, its data
 DLC = (0x01007EF00011F001, 0x01007EF00011F002)   # Expansion Pass, optional
 VERSION = 1114112   # 1.9.0
+SIZE_TABLE = "System/Resource/ResourceSizeTable.product.srsizetable"
 NEED_GB = 5
 STEPS = ["Checking your computer", "Getting the build tools", "Reading your game", "Translating the game",
          "Compiling", "Linking and packaging", "Preparing the PS5 folder"]
@@ -111,6 +113,18 @@ def read_titles(path):
     return titles
 
 
+def has_combined_romfs(nup):
+    """The Switch 2 title has the original resource table only in a combined dump."""
+    try:
+        dump = Dump(nup)
+        try:
+            return SIZE_TABLE in dump.romfs(dump.titles.index(NS2))
+        finally:
+            dump.file.close()
+    except (ValueError, IndexError, struct.error):
+        return False
+
+
 def check(nup):
     """List of {name, ok, note, fix}. ok None = missing, but the builder gets it by itself."""
     items = []
@@ -150,7 +164,7 @@ def check(nup):
     if nup:
         try:
             titles = read_titles(nup)
-            if NS2 not in titles or BASE not in titles:
+            if NS2 not in titles or (BASE not in titles and not has_combined_romfs(nup)):
                 add("Game file", False, "This is not BOTW, NS2 Edition")
             elif titles[NS2] != VERSION or UPGRADE not in titles:
                 add("Game file", False, "Only version 1.9.0 with the Switch 2 Edition data is supported")
@@ -214,15 +228,17 @@ def size_table(kit, python, nup, mods):
     """The merged size table (scripts/merge_rstb.py) as a mod: without it the game runs out of memory while loading."""
     out = os.path.join(WORK, "rstb")
     os.makedirs(out, exist_ok=True)
-    name = "System/Resource/ResourceSizeTable.product.srsizetable"
+    name = SIZE_TABLE
     code = ("import sys; sys.path.insert(0, sys.argv[1]); import nup\n"
             "p = nup.Nup(sys.argv[2])\n"
             "for tid, target in ((int(sys.argv[3]), sys.argv[4]), (int(sys.argv[5]), sys.argv[6])):\n"
             "    t = next(t for t in p.titles if t['id'] == tid)\n"
             "    r = dict(p.walk(t['romfs']))[sys.argv[7]]\n"
             "    open(target, 'wb').write(p.read(r))\n")
+    # Combined dumps store the original RomFS under the Switch 2 application ID.
+    base = BASE if BASE in read_titles(nup) else NS2
     old, new = os.path.join(out, "base.srsizetable"), os.path.join(out, "upgrade.srsizetable")
-    run([python, "-I", "-c", code, os.path.join(kit, "kit", "src", "nx2"), nup, str(BASE), old, str(UPGRADE), new, name])
+    run([python, "-I", "-c", code, os.path.join(kit, "kit", "src", "nx2"), nup, str(base), old, str(UPGRADE), new, name])
     target = os.path.join(mods, APP_NAME + "-rstb", "romfs", *name.split("/"))
     os.makedirs(os.path.dirname(target), exist_ok=True)
     run([python, "-I", os.path.join(ROOT, "scripts", "merge_rstb.py"), old, new, target])

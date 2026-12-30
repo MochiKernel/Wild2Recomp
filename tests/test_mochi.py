@@ -142,7 +142,7 @@ def rstb(sizes):
     return b"RSTB" + struct.pack("<II", len(sizes), 1) + b"".join(struct.pack("<II", *s) for s in sizes.items()) + b"name".ljust(128, b"\0") + struct.pack("<I", 7)
 
 
-def check_dump(folder):
+def check_dump(folder, combined=False):
     korok = {"UnitConfigName": "Npc_HiddenKorokGround", "HashId": 3000000001, "Translate": [10.04, 5.0, -20.06]}
     door = {"UnitConfigName": "LocationTag", "HashId": 5, "Translate": [1.0, 2.0, 3.0], "!Parameters": {"SaveFlag": "Location_Dungeon007"}}
     mark = {"SaveFlag": "Location_Dungeon007", "Translate": {"X": 100.0, "Y": 0.0, "Z": -200.0}}
@@ -159,7 +159,9 @@ def check_dump(folder):
                                          ("with DLC", [(0x01007EF00011F001, {}), (0x01007EF00011F002, dlc)], [100.0, -200.0, "Oman Au"],
                                           ["IsRegisteredPictureBook_Enemy_A", "IsRegisteredPictureBook_Enemy_SandwormR"])):
         path, out = os.path.join(folder, "a.nup"), os.path.join(folder, "files")
-        nup(path, [(game.BASE, base), (0x04007EF00011E001, {"System/Version.txt": (b"1.9.0", 0)}), (game.UPGRADE, {game.SIZE_TABLE: (pack(new), 0)})] + extra)
+        edition = {"System/Version.txt": (b"1.9.0", 0)}
+        titles = [(game.NS2, {**base, **edition})] if combined else [(game.BASE, base), (game.NS2, edition)]
+        nup(path, titles + [(game.UPGRADE, {game.SIZE_TABLE: (pack(new), 0)})] + extra)
         want = {"shrines": {"Clear_Dungeon007": where}, "koroks": {"MainField_Npc_HiddenKorokGround_3000000001": [10.0, -20.1]},
                 "places": ["Location_Tower01"], "pictures": pictures, "level": [["KillA", 2.5]]}
         have = radar_data.collect(radar_data.Dump(path))
@@ -246,4 +248,6 @@ def check_real_table():
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as t:
         check_c(t, check_dump(t))
+    with tempfile.TemporaryDirectory() as t:
+        check_dump(t, combined=True)
     check_real_table()
