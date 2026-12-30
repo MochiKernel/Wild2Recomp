@@ -20,7 +20,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#define VERSION "0.2.0-beta"
+#define VERSION "0.2.1-beta"
 #ifndef LOG_DIR
 #define LOG_DIR APP_DIR
 #endif
